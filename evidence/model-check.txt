@@ -1,0 +1,6 @@
+finite_valid_roundings 931
+four_row_swap_permutation_triples_and_all_release_prefixes 13824
+normalized_doubled_error_for_accepted_replicated_witnesses 7.08123001665731802828750898038E-38
+N 8 input_mask_bits 1840240 opening_masks 240
+N 65536 input_mask_bits 27958575104 opening_masks 1966080
+old_grid_margin 0.0229883941632561410997695620116

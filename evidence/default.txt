@@ -1,0 +1,6 @@
+pqmix_v2 synthetic profile=toy coins=fresh protocol=replicated n=256 ell=8
+private_checks=11 offline_input_mask_bits=58880 coupled_residual_views=33 independent_private_check_simulations=11 packed_mask_and_public_residue_bytes=1516480 online_witness_evaluator=absent
+board=ca8f1d5e66edf974a4ddf220fc4e8f521dd6e8b1e7d123d333f3a4e23b9d5ac5e92bb4a79fba77a67884dd48020c709e synthetic_ballots=8 mixes=3 quorum=[0, 1] cast_mix_endorsements=33
+public_verification=pass coholder_signatures=12 masks_used=64 counts=[4, 2, 2] payload_multiset=pass
+coupled_corrupt_views=3 independent_simulator_decodes=3 fingerprint=c146664ef70763623d4b8c5185288806f23e32d599ef89763688ca8aeb49df94bed980fecb7f46f8bcf927696e468bb8
+seconds setup_and_keys=0.070 cast_mix_and_precheck=0.054 dealer=0.008 signed_opening=0.013 public_recheck=0.019 simulations=0.004 total=0.169

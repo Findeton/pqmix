@@ -1,0 +1,6 @@
+pqmix_v2 synthetic profile=candidate coins=replay protocol=replicated n=8192 ell=30
+private_checks=11 offline_input_mask_bits=1840240 coupled_residual_views=33 independent_private_check_simulations=11 packed_mask_and_public_residue_bytes=47526544 online_witness_evaluator=absent
+board=1c8b73735b3b591f7948912e8fb6d6306ce0dc1ff705b67fa4f9186e5a14cc904384de3cfc98710e22d1fd23e1b3fd8c synthetic_ballots=8 mixes=3 quorum=[1, 2] cast_mix_endorsements=33
+public_verification=pass coholder_signatures=12 masks_used=240 counts=[4, 2, 2] payload_multiset=pass
+coupled_corrupt_views=3 independent_simulator_decodes=3 fingerprint=9c26717f47e786454a8e0f791fd0bbdf87ed3dc110b8b14e1f238b7ab0794184d7c08d344a11023dc7717ffefd15b1e5
+seconds setup_and_keys=0.092 cast_mix_and_precheck=1.020 dealer=0.350 signed_opening=0.043 public_recheck=0.098 simulations=0.076 total=1.680

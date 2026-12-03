@@ -1,0 +1,31 @@
+   Compiling pqmix v0.2.0-research.1 (pqmix-v2)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.26s
+     Running unittests src/lib.rs (target/debug/deps/pqmix-efe93a93d18487be)
+
+running 17 tests
+test ring::tests::ntt_matches_schoolbook ... ok
+test v2_open::tests::both_rounding_rules_cover_an_odd_composite_ring ... ok
+test ring::tests::crt_round_trip ... ok
+test v2_linear::tests::full_cast_with_local_modular_shares ... ok
+test v2_open::tests::offline_packages_are_bound_to_the_full_profile_and_row_count ... ok
+test v2_linear::tests::output_to_input_permutation_and_both_sum_constraints ... ok
+test v2_open::tests::phase_gate_precedes_selected_releases ... ok
+test v2_private_check::tests::exhaustive_one_bit_corrupt_prefix_has_identical_law ... ok
+test v2_private_check::tests::arbitrary_bit_submission_obeys_all_component_bounds ... ok
+test v2_private_check::tests::preprocessed_view_survives_adaptive_statement_binding ... ok
+test v2_sign::tests::signature_verifies_after_public_serialization ... ok
+test v2_witness::tests::receipts_bind_full_ballots_roster_and_each_link ... ok
+test v2_sign::tests::verification_is_bound_to_key_slot_and_batch ... ok
+test v2_open::tests::checks_all_quorums_and_all_one_trustee_views ... ok
+test params::tests::budgets_close ... ok
+test v2_auth::tests::mismatched_replicas_stop_before_certificate ... ok
+test v2_auth::tests::matching_registered_holders_and_one_use ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/bin/v2.rs (target/debug/deps/pqmix_v2-a36bb6039c924e98)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
