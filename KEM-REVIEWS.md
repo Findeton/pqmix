@@ -2,7 +2,7 @@
 
 The specialized Rust paper and its formal supplement include a proof analysis by GPT-6.2 Astra at maximum reasoning effort. The paper treats a malicious-participant swap game and fixed-board tally integrity separately, gives a finite-query quantum proof model and lists the concrete primitive assumptions. [Specialized paper](pqmix-specialized.pdf) · [Code and theorem mapping](SPECIALIZED-PROOF-ANALYSIS.md)
 
-The Fable 5.2 PASS currently on file covers the earlier Rust transport and terminal verifier for a named, authenticated quorum. The specialized paper, cast and batch circuits, controller integration and benchmarks await their own independent verdict. The provider reported an account usage limit on the previous attempt. Only reviewed public-source revisions and their returned reports count as completed reviews.
+The Fable 5.2 PASS currently on file covers the earlier Rust transport and terminal verifier for a named, authenticated quorum. Separate specialist reviews cover the current paper, cast and batch circuits, controller integration and benchmarks. Those rounds use a text-only reviewer. The experimenter runs the code and checks the measurements. The 16-page manuscript archived at commit 745e9847d387 has PDF SHA-256 `a251282dbc8f8fcc3f34a908db0b3e1bd30eed3880e728a4ff76a68e5c749da1`. [Archived PDF](https://github.com/Findeton/pqmix/blob/745e9847d3871af2ee3900a6c898bf9264b191816ce6b49f7f523751ad4374a6/pqmix-specialized.pdf)
 
 ## Earlier zkVM and transport reviews
 
