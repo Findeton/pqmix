@@ -306,5 +306,11 @@
     "median_peak_rss_bytes": 17543168,
     "separately_timed_public_replay": false,
     "source": "https://github.com/Findeton/pqmix/blob/bf46270a7fdee98a985e4e04e16aa5a2deec6387fedc40bf1729026a09e1af2a/specialized-measurements.tex"
+  },
+  "date_utc": "2026-12-04",
+  "commands": {
+    "build": "cargo build --locked --release",
+    "producer": "PQMIX_REPORT_RSS=1 ./target/release/pqmix-ppat demo N archive.ppat K",
+    "public_verifier": "PQMIX_REPORT_RSS=1 ./target/release/pqmix-ppat verify archive.ppat INPUT_PIN PUBLICATION_PIN"
   }
 }

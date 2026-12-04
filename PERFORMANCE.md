@@ -2,7 +2,7 @@
 
 ## Release result for 1,000 ballots
 
-The release at `d1e030fd602f` verified a complete election with 1,000 synthetic ballots, three choices, three mixers and two opening trustees. Its separate public verifier checked both pins and recovered `[334, 333, 333]`. The archive occupied 11,548,813 bytes and peak process RSS was 4,280,320 bytes. The SHA-256 of the measured native executable was `3985f0e18ccc3e330f7f59717167390a626e9a67bea151b6c5bb2ae95ee26a99`. [Raw results and source revisions](measurements/felix4-reviewed.json)
+The release at `d1e030fd602f` verified a complete election with 1,000 synthetic ballots, three choices, three mixers and two opening trustees. A separate process of the same binary checked both pins and recovered `[334, 333, 333]`. The archive occupied 11,548,813 bytes and peak process RSS was 4,280,320 bytes. The SHA-256 of the measured native executable was `3985f0e18ccc3e330f7f59717167390a626e9a67bea151b6c5bb2ae95ee26a99`. [Raw results and source revisions](measurements/felix4-reviewed.json)
 
 | Phase | Wall seconds | CPU seconds | Peak process RSS, bytes |
 |---|---:|---:|---:|
@@ -27,7 +27,7 @@ The scale campaign used source `1b30ef978c3a` and binary SHA-256 `f01f90ea286047
 | 1,000 | 3 | 1 | 11,548,813 | 833.803 / 806.756 | 168.848 / 163.704 | 4,341,760 / 4,100,096 |
 | 1,024 | 16 | 1 | 12,403,853 | 921.966 / 893.434 | 184.051 / 176.848 | 5,619,712 / 6,770,688 |
 
-At the supported maximum of 1,024 ballots and 16 choices all 16 counts were 64. The archive occupied 12,403,853 bytes and either process used at most 6,770,688 resident bytes. Peak RSS grew with problem size. The 128-ballot row was repeated. Each remaining row is one observation for its specified binary. The [initial source and measurements](measurements/felix4.json) are retained for comparison.
+At the supported maximum of 1,024 ballots and 16 choices all 16 counts were 64. The archive occupied 12,403,853 bytes and either process used at most 6,770,688 resident bytes. Peak RSS grew with problem size. The 128-ballot row was repeated. Each remaining row and the dedicated final-release measurement is one observation for its specified binary. The [initial source and measurements](measurements/felix4.json) are retained for comparison.
 
 The shared machine was an Intel Xeon Platinum 8481C Linux guest (kernel 6.1.0-57-cloud-amd64). Each release process used one native thread in an offline, nice-10 Docker container with a one-CPU quota and 2 GiB limit. Two benchmark containers could run concurrently on the eight-vCPU guest. Rust was 1.96.0. The public archive was the only election file written. All private roles ran in the producer. Each case used fresh OS randomness and a synthetic vote pattern cycling through the choices. The meter used a monotonic clock and child user+system CPU. Each Rust process reported its own Linux VmHWM before exit. These memory readings exclude the meter, filesystem cache and other processes. The operator also checked each final file with Python's independent BLAKE2b implementation before running the public verifier. Eligibility, external authentication, a distributed deployment and private network transport were outside the benchmark.
 

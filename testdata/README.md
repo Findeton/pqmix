@@ -31,3 +31,11 @@ let point = <G2Projective as HashToCurve<ExpandMsgXmd<Sha256>>>
     ::hash_to_curve([b"".as_slice()], domain);
 let compressed = G2Affine::from(point).to_compressed();
 ```
+
+## Hash commitment vector
+
+The independent vector for the separate experimental commitment uses election bytes 0 through 31, slot `0x01020304` in little-endian order and opening bytes 0 through 111. The following command reproduces the 64-byte expected value in the Rust test using Python's standard library.
+
+```sh
+python3 -c 'from hashlib import blake2b; print(blake2b(bytes(range(32)) + bytes([4, 3, 2, 1]) + bytes(range(112)), digest_size=64, person=b"pqmix-hiding-v1").hexdigest())'
+```

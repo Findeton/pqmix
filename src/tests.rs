@@ -152,24 +152,40 @@ fn mutated_cast_still_rejects_under_its_recomputed_pin() {
 fn rejects_substituted_and_reordered_switches_and_openings() {
     let (a, p) = sample();
     let (start, _) = start_end(a);
+    assert_eq!(
+        crate::election::verify(&a[..], &p.input).unwrap().counts,
+        [1, 2, 0]
+    );
+    let rejects = |bytes: &[u8], expected: &str| {
+        let error = crate::election::verify(bytes, &p.input).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert_eq!(error.to_string(), expected);
+    };
+    // Each switch encodes two 96-byte commitments followed by six 32-byte scalars.
+    let switch_bytes = 2 * 96 + 6 * 32;
+    let first_challenge = start + 2 * 96;
+    let challenge = first_challenge..first_challenge + 32;
     let mut v = a.clone();
-    let mut encoded = &v[start + 192..start + 224];
-    let changed = field(&mut encoded).unwrap() + Scalar::one();
-    v[start + 192..start + 224].copy_from_slice(&changed.to_bytes());
-    assert!(crate::election::verify(&v[..], &p.input).is_err());
+    let changed = field(&mut &v[challenge.clone()]).unwrap() + Scalar::one();
+    v[challenge].copy_from_slice(&changed.to_bytes());
+    rejects(&v, "invalid representation proof");
+
     let mut v = a.clone();
-    let (left, right) = v[start..start + 768].split_at_mut(384);
+    let (left, right) = v[start..start + 2 * switch_bytes].split_at_mut(switch_bytes);
     left.swap_with_slice(right);
-    assert!(crate::election::verify(&v[..], &p.input).is_err());
+    rejects(&v, "invalid representation proof");
+
+    // The last opening is a one-byte label followed by a compressed G1 point.
     let mut v = a.clone();
-    let last = v.len() - 49;
+    let last = v.len() - (1 + 48);
     v[last] = if v[last] == 1 { 2 } else { 1 };
-    assert!(crate::election::verify(&v[..], &p.input).is_err());
+    rejects(&v, "invalid final opening");
+
     let mut v = a.clone();
     let opening = g1(&mut &v[last + 1..]).unwrap();
     let different = bls12_381::G1Affine::from(opening + G1::generator()).to_compressed();
     v[last + 1..].copy_from_slice(&different);
-    assert!(crate::election::verify(&v[..], &p.input).is_err());
+    rejects(&v, "invalid final opening");
 }
 #[test]
 fn real_slots_and_padding_have_disjoint_policies() {
@@ -280,6 +296,10 @@ fn end_of_input_or_writer_failure_never_returns_completed_run() {
         }
     }
     assert!(run_synthetic_with_entropy(&[1], 2, Broken, TestTape::new(5)).is_err());
+    assert!(matches!(
+        run_synthetic_with_entropy(&[1], 2, io::sink(), io::empty()),
+        Err(error) if error.kind() == io::ErrorKind::UnexpectedEof
+    ));
 }
 
 #[test]
