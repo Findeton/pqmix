@@ -24,9 +24,18 @@ The cast reads its research choice from standard input. It samples fresh private
 
 `./run.sh kem specialized batch --help` lists the standalone stage prover and public verifier. On fixed synthetic stage files, independently retain the roster and phase anchor before verification. The prover takes the ordered ciphertexts and private opening data. The public verifier reads the ordered ciphertext boards, pinned stage and roster, and a single proof. A complete election additionally requires all authenticated phases, the single-use mixer lifecycle and quorum-authorized release. [Stage experiments](../../SPECIALIZED-BATCH.md) · [Stateful election](../election/README.md) · [Public board verifier](../board/README.md)
 
+## Test the election proof adapter
+
+Run these Rust tests from the repository root. They generate small Boolean proofs, exercise both sides of the reserved SHAKE input length, and check canonical response bytes. The strict cases use 512 repetitions.
+
+```sh
+cargo +1.96.0 test --release --locked --manifest-path proof/specialized/io/Cargo.toml \
+  --test files election_argument_ -- --test-threads=1 --format pretty
+```
+
 ## Rebuild the paper
 
-From the repository root, Tectonic 0.16.9 with its cached TeX bundle produced byte-identical ten-page PDFs in two separate output directories.
+From the repository root, Tectonic 0.16.9 with its cached TeX bundle produced byte-identical PDFs in two separate output directories.
 
 ```sh
 PAPER_OUT=$(mktemp -d)

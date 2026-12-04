@@ -4,7 +4,7 @@ pqmix contains two Rust research mixnets for synthetic ballots. The committed-ke
 
 ## ML-KEM election
 
-New synthetic elections use the all-Rust `specialized-batch` profile. A verifier expands the six authenticated public keys once, then checks each vote against a single circuit covering all six ML-KEM-1024 encapsulations, the two-of-three shares and the encrypted ballot. Every mixer proves a complete opening and a private bijection between two pinned ciphertext boards. The first-party prover, public verifier and role controller run on a native CPU with Rust 1.96.0 and the pinned Cargo locks.
+New synthetic elections use the all-Rust `specialized-batch` profile. A verifier expands the six authenticated public keys once, then checks each vote against a single circuit covering all six ML-KEM-1024 encapsulations, the two-of-three shares and the encrypted ballot. Every mixer proves a complete opening and a private bijection between two pinned ciphertext boards. The cast proof checks consistency with the supplied private coins. Honest voters draw those coins uniformly. Eligibility and authorization of each credential slot are external to this proof. The implementation checks ML-KEM against a NIST test vector and native Rust outputs. It has no FIPS module validation. The first-party prover, public verifier and role controller run on a native CPU with Rust 1.96.0 and the pinned Cargo locks.
 
 ```sh
 ./run.sh kem specialized --help
