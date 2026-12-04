@@ -68,6 +68,63 @@ The offline sizing example reads the six-key roster, frozen row bytes and journa
 cargo run --locked --release --manifest-path proof/board/Cargo.toml --example replay_specialized -- sizes PUBLIC COUNT ROSTER SLOTS
 ```
 
+## Replay a one-copy fixed-board election
+
+This is the storage-bounded conformance run. A single operator prepares synthetic role outputs and keeps one copy of every strict public proof. A separate verifier checks the whole chain before assembling the trustee archive. The final verifier needs only the public bundle, the retained synthetic pins and the trusted programs. The phased election guide exercises chronological role creation. [Phased election](../election/README.md)
+
+From the repository root, build the binaries as shown in the phased election guide. Reuse its `REPO`, `RUN`, `BIN` and `CARGO_TARGET_DIR` variables. Build the specialist and the small replay helper from the private build directory. The selected quorum `12` names trustees one and two.
+
+```sh
+set -eu
+cd "$RUN"
+cargo +1.96.0 build --release --locked --manifest-path "$REPO/proof/specialized/Cargo.toml"
+cargo +1.96.0 build --release --locked --manifest-path "$REPO/proof/board/Cargo.toml" --example replay_specialized
+R="$BIN/examples/replay_specialized"
+N=6
+WORK=$(mktemp -d "$RUN/fixed-board.XXXXXXXX")
+B="$WORK/bundle"
+P="$B/public"
+A="$B/receipts"
+F="$WORK/fixture"
+mkdir -p "$P" "$A"
+"$BIN/pqmix-fixture" board "$N" "$F"
+cp "$F/public/"*.bin "$F/public/"cast-*.journal "$P/"
+"$BIN/pqmix-election" --cast-profile specialized-batch --board "$BIN/pqmix-board" \
+  inspect "$B" --count "$N" --last-board 3 --quorum 12 > "$WORK/pins.json"
+pin() { jq -er ".$1" "$WORK/pins.json"; }
+roster=$(pin roster)
+slots=$(pin slots)
+"$R" sizes "$P" "$N" "$roster" "$slots" > "$WORK/sizes.json"
+jq '{cast_bytes,stage_bytes,total_proof_bytes}' "$WORK/sizes.json"
+```
+
+Check that the reported total fits the scratch filesystem with room for the small board, terminal archive and other users. Keep this shell and its variables for the proof run. Each cast below uses a frozen public ciphertext and its known witness. Each mixer proves a complete stage.
+
+```sh
+i=0
+while [ "$i" -lt "$N" ]; do
+  "$R" cast "$P" "$N" "$roster" "$slots" "$i" "$F/private/cast-$i.witness" "$A/cast-$i.receipt"
+  i=$((i+1))
+done
+for s in 0 1 2; do
+  anchor=$(jq -er ".candidate_raw_stage_anchors[$s]" "$WORK/sizes.json")
+  "$BIN/pqmix-specialized" batch prove "$P" "$N" "$s" "$roster" "$anchor" "$F/private" "$A/stage-$s.proof"
+done
+board() {
+  command="$1"
+  shift
+  "$BIN/pqmix-board" --cast-profile specialized-batch "$command" "$P" "$A" \
+    --count "$N" --roster "$roster" --slots "$slots" --anchor "$(pin chain)" \
+    --cast-circuit "$(pin cast_circuit)" --batch-circuit "$(pin batch_circuit)" "$@"
+}
+board verify-chain
+"$R" terminal "$P" "$N" 12 "$(pin terminal_root)" \
+  "$F/private/open-0.bin" "$F/private/open-1.bin" "$P/terminal.pqmx"
+board verify-tally --terminal "$P/terminal.pqmx" --terminal-root "$(pin terminal_root)" --opener "$BIN/pqmix-kem"
+```
+
+For six cyclic synthetic choices, the final command must report quorum `12`, counts `[2,2,2]` and `receipt_verification=pass`. The measured run used two separate cores for casts, removed the private fixture before the final command, and gave that process a read-only mount containing only the bundle. The public verifier needs all nine regular proof files to repeat the check on the same transcript.
+
 ## Privacy of the synthetic fixture
 
 The full-election fixture assigns zero-based cast slot `i` the public choice `1 + (i % 3)` in both fresh-seed and replay modes. A final row's public openings therefore disclose its original slot modulo three. With at most three voters they identify the entire input-to-output permutation. The fixture is an integrity and interoperability test.
