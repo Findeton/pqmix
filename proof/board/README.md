@@ -60,6 +60,14 @@ PQMIX_BOARD_CASE="$CASE" PQMIX_BOARD_OPENER="$OPENING_VERIFIER" \
 
 The full profile enforces this filename policy. It scans every audited nonterminal board for duplicate outer KEM headers. A batch verifier reconstructs the ordered predecessor and successor roots, checks the authenticated registration and verifies the selected stage's whole argument to EOF. The predicate validates every committed input opening and uses secret Waksman switches to match decrypted digests to the frozen public output order. The cast verifier expands the six ML-KEM public keys once per cast batch, including 96 matrix polynomials and six public-key hashes. Proof I/O is streamed. Each public list below 16 MiB uses an owned byte buffer. Larger lists use read-only mappings of independent, unlinked files. The verifier requests eviction after its authenticated scans, and the operating system governs physical residency. The circuit's vector of 384 digest wires per voter and other working state still grow with N.
 
+## Size an existing synthetic board
+
+The offline sizing example reads the six-key roster, frozen row bytes and journals. Supply the registered roster and slot pins independently. It returns each cast and stage proof's exact byte length at 512 repetitions, their sum, and the candidate stage anchors derived from these files. It reads no private fixture or proof.
+
+```sh
+cargo run --locked --release --manifest-path proof/board/Cargo.toml --example replay_specialized -- sizes PUBLIC COUNT ROSTER SLOTS
+```
+
 ## Privacy of the synthetic fixture
 
 The full-election fixture assigns zero-based cast slot `i` the public choice `1 + (i % 3)` in both fresh-seed and replay modes. A final row's public openings therefore disclose its original slot modulo three. With at most three voters they identify the entire input-to-output permutation. The fixture is an integrity and interoperability test.
