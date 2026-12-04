@@ -2,10 +2,10 @@
 pub mod stage;
 use anyhow::{anyhow, ensure, Context, Result};
 use clap::ValueEnum;
+use pqmix_batch_io::election_argument as argument;
 pub use pqmix_batch_io::validate_mlkem1024_public_key;
 use pqmix_relation::{hash, Hash, CAST_WIDTH, KEY_BYTES, MAX_BALLOTS};
 use pqmix_specialized::{
-    argument,
     cast::{build_cast, CastRoster, CastStatement, CastWitness, FIXTURE_BYTES, INPUT_BITS},
     cast_circuit_id, Circuit, STRICT_REPETITIONS,
 };

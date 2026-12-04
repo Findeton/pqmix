@@ -276,17 +276,18 @@ fn terminal_bridge_binds_ciphertexts_quorum_context_and_eof() {
     let (good, root) = f.terminal(&snap);
     let path = f.scratch.path().join("terminal.pqmx");
     fs::write(&path, &good).unwrap();
-    let got = terminal_pin(&path, &snap).unwrap();
+    let got = terminal_pin(&path, &snap, &root).unwrap();
     assert_eq!(got.root, root);
     assert_eq!(got.quorum, "13");
+    assert!(terminal_pin(&path, &snap, &[0; 48]).is_err());
     for i in [9, 13, 15, 47, 335] {
         let mut bytes = good.clone();
         bytes[i] ^= 7;
         fs::write(&path, bytes).unwrap();
-        assert!(terminal_pin(&path, &snap).is_err());
+        assert!(terminal_pin(&path, &snap, &root).is_err());
     }
     fs::write(&path, [good.as_slice(), b"x"].concat()).unwrap();
-    assert!(terminal_pin(&path, &snap).is_err());
+    assert!(terminal_pin(&path, &snap, &root).is_err());
 }
 
 #[test]
@@ -302,8 +303,16 @@ fn observer_selects_explicit_trusted_paths() {
     assert!(denied.to_string().contains("--verifier"));
     let mut args = vec!["pqmix-board", "verify-tally"];
     args.extend(common);
-    args.extend(["--verifier", "/usr/bin/false", "--terminal", "file"]);
-    assert!(Cli::try_parse_from(args).is_err());
+    args.extend(["--terminal", "file"]);
+    let mut missing_opener = args.clone();
+    missing_opener.extend(["--terminal-root", &n]);
+    assert!(Cli::try_parse_from(missing_opener).is_err());
+    args.extend(["--opener", "/usr/bin/false"]);
+    let error = Cli::try_parse_from(args.iter().copied()).err().unwrap();
+    assert_eq!(error.kind(), clap::error::ErrorKind::MissingRequiredArgument);
+    assert!(error.to_string().contains("--terminal-root"));
+    args.extend(["--terminal-root", &n]);
+    assert!(Cli::try_parse_from(args).is_ok());
     let f = Fixture::new();
     assert!(trusted_binary(Path::new("pqmix-proof"), &f.public, &f.receipts).is_err());
     let fake = f.public.join("untrusted");
@@ -352,7 +361,8 @@ fn native_public_fixture_and_terminal_openings() -> anyhow::Result<()> {
         Ok(())
     })?;
     assert_eq!(matched, 4 * case.count);
-    let digest = terminal_pin(&case.terminal, &s)?;
+    let authorized = crate::pin(&case.terminal_root).map_err(anyhow::Error::msg)?;
+    let digest = terminal_pin(&case.terminal, &s, &authorized)?;
     assert_eq!(hex::encode(digest.root), case.terminal_root);
     assert!(Path::new(&opener).is_absolute());
     let output = std::process::Command::new(opener)

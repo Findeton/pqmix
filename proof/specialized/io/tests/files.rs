@@ -119,3 +119,19 @@ fn fips_public_key_check_agrees_with_rustcrypto_on_boundaries_and_arbitrary_rho(
         }
     }
 }
+
+#[test]
+fn election_view_domain_uses_the_exact_packed_event_length() {
+    use pqmix_batch_io::election_argument::proof_bytes;
+    const R: u16 = pqmix_specialized::STRICT_REPETITIONS;
+    for events in [0, 10_784, 10_793, 11_984, 15_360] {
+        assert_eq!(
+            proof_bytes(R, 0, events).unwrap(),
+            pqmix_specialized::argument::proof_bytes(R, 0, events).unwrap()
+        );
+    }
+    for events in 10_785..=10_792 {
+        assert!(proof_bytes(R, 2_384, events - 2_384).is_err());
+    }
+    assert!(proof_bytes(R, u64::MAX, 1).is_err());
+}

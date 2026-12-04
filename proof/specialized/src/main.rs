@@ -1,8 +1,8 @@
 //! One-thread public verification and private proving for the specialized profile.
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use pqmix_relation::{cast_journal, hash, roster_digest, Hash, CAST_WIDTH, KEY_BYTES, MAX_BALLOTS};
+use batch_io::election_argument as argument;
 use pqmix_specialized::{
-    argument,
     cast::{build_cast, CastRoster, CastStatement, CastWitness, RegisteredSlots, JOURNAL_BYTES},
     cast_circuit_id, Circuit, STRICT_REPETITIONS,
 };
@@ -17,6 +17,7 @@ use std::{
 };
 #[path = "bin_helpers/batch.rs"]
 mod batch_cli;
+mod batch_io;
 
 pub(crate) fn open_regular(path: &Path) -> Result<File> {
     let f = OpenOptions::new()
@@ -248,7 +249,9 @@ fn cast_command(args: &[String], started: Instant) -> Result<Value> {
         result["repetitions"] = json!(repetitions);
         result["profile"] = json!(if trial { "trial" } else { "strict" });
         result["verification_seconds"] = json!(verify_seconds);
-        result["proof_verified"] = json!(true);
+        result["proof_verified"] = json!(!trial);
+        result["strict_verification"] = json!(!trial);
+        result["trial_proof_verified"] = json!(trial);
     } else {
         let choice = if mode == CastMode::Size {
             1

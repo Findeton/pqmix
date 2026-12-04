@@ -16,7 +16,6 @@ pub struct Pins {
     pub count: u32,
     pub roster: String,
     pub slots: String,
-    #[serde(default, skip_serializing_if = "CastProfile::is_legacy")]
     pub cast_profile: CastProfile,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cast_circuit: Option<String>,

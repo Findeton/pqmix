@@ -32,7 +32,7 @@ The default `specialized-batch` profile uses two independently registered circui
   --terminal "$PUBLIC/terminal.pqmx" --terminal-root "$TERMINAL_PIN" --opener "$OPENING_VERIFIER"
 ```
 
-`verify-chain` checks N cast proofs and three whole-stage proofs. `verify-tally` also checks the archive session, recipient key IDs, count, quorum, ordered terminal ciphertexts and the chosen trustees' openings. The independent Rust opening verifier must reconstruct the same quorum-specific terminal root and tally.
+`verify-chain` checks N cast proofs and three whole-stage proofs. `verify-tally` requires an externally authenticated `--terminal-root` for the selected quorum. It also checks the archive session, recipient key IDs, count, quorum, ordered terminal ciphertexts and the chosen trustees' openings. The independent Rust opening verifier must reconstruct the same quorum-specific terminal root and tally.
 
 `inspect "$PUBLIC" --count "$N"` computes unauthenticated candidate pins. Use `--phase casts` or `--phase 0` (also 1 or 2) to inspect an individual phase. `--phase board0` through `board3` reads only the named list and returns its positional root and the roster digest. An external registration and board authority supplies the trusted pins. Before an honest mixer processes input, the orchestrator must authenticate the cast phase and each prior full stage against its frozen pins. Candidate roots alone are insufficient. The public verification interface is a successful `verify-*` exit and its final `receipt_verification=pass` line. Only a fully authenticated Rust chain can be used by the terminal certification function.
 

@@ -10,6 +10,8 @@ use std::{
     os::unix::fs::OpenOptionsExt,
     path::Path,
 };
+#[path = "../io/src/election_argument.rs"]
+pub mod election_argument;
 #[path = "../io/src/storage.rs"]
 mod storage;
 use storage::BoardBytes;

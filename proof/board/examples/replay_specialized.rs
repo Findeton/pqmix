@@ -2,12 +2,12 @@
 //! holds private cast witnesses and trustee opening lists. This helper does no role gating.
 use anyhow::{ensure, Context, Result};
 use clap::{Parser, Subcommand};
+use pqmix_batch_io::election_argument as argument;
 use pqmix_kem::{
     freeze_terminal, parse_quorum, publish_new, verify_terminal, write_terminal, TerminalHeader,
 };
 use pqmix_relation::{hash, Hash, KEY_BYTES, MAX_BALLOTS};
 use pqmix_specialized::{
-    argument,
     cast::{build_cast, BoardRecord, CastRoster, CastWitness, RegisteredSlots},
     cast_circuit_id, STRICT_REPETITIONS,
 };

@@ -7,9 +7,10 @@ mod frozen_route {
 }
 use anyhow::{anyhow, bail, ensure, Result};
 use fixture::{checked, Boards};
+use pqmix_batch_io::election_argument as argument;
 use pqmix_relation as rel;
 use pqmix_specialized::{
-    argument, batch, batch_circuit_id, batch_statement_digest, Circuit, STRICT_REPETITIONS,
+    batch, batch_circuit_id, batch_statement_digest, Circuit, STRICT_REPETITIONS,
 };
 use serde_json::{json, Value};
 use std::{

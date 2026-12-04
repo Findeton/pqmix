@@ -1,8 +1,8 @@
 //! Strict whole-stage typed statement, witness and publication rules.
 use anyhow::{anyhow, ensure, Context, Result};
-use pqmix_batch_io::BatchPublic;
+use pqmix_batch_io::{election_argument as argument, BatchPublic};
 use pqmix_relation::{Hash, MAX_BALLOTS};
-use pqmix_specialized::{argument, batch, batch_statement_digest, Circuit, STRICT_REPETITIONS};
+use pqmix_specialized::{batch, batch_statement_digest, Circuit, STRICT_REPETITIONS};
 use std::{
     fs::{self, File},
     path::Path,

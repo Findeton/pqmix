@@ -252,11 +252,13 @@ fn explicit_stop_at_idle_prefix_retires_keys_and_preserves_public_history() {
 fn retained_profile_and_source_pin_reject_downgrade_before_state_transition() {
     use pqmix_board::CastProfile;
     let mut s = store();
-    assert!(!serde_json::to_value(&s.pins)
-        .unwrap()
-        .as_object()
-        .unwrap()
-        .contains_key("cast_profile"));
+    let mut record = serde_json::to_value(&s.pins).unwrap();
+    assert_eq!(record["cast_profile"], "risc0");
+    record.as_object_mut().unwrap().remove("cast_profile");
+    let untagged = s.tmp.path().join("untagged.json");
+    fs::write(&untagged, serde_json::to_vec(&record).unwrap()).unwrap();
+    let err = pins::Pins::read(&untagged, true, &[]).unwrap_err();
+    assert!(err.to_string().contains("missing field `cast_profile`"));
     assert!(s.pins.require_profile(CastProfile::Specialized).is_err());
     let original = s.pins.clone();
     s.pins.cast_profile = CastProfile::Specialized;

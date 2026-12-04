@@ -86,8 +86,9 @@ enum Action {
         args: WithRows,
         #[arg(long)]
         terminal: PathBuf,
+        /// Independently authorized terminal ciphertext list and trustee pair.
         #[arg(long, value_parser = pin)]
-        terminal_root: Option<Hash>,
+        terminal_root: Hash,
         #[arg(long)]
         opener: PathBuf,
     },
@@ -175,7 +176,7 @@ fn run(action: Action, profile: CastProfile) -> Result<()> {
     if let Some((path, root, opener)) = terminal {
         println!(
             "{}",
-            verified.tally(&path, root.as_ref(), &opener, &args.receipts)?
+            verified.tally(&path, &root, &opener, &args.receipts)?
         );
     }
     println!(

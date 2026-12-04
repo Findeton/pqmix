@@ -227,7 +227,7 @@ pub(crate) struct TerminalPin {
     pub(crate) quorum: String,
 }
 
-pub(crate) fn terminal_pin(path: &Path, snapshot: &Snapshot) -> Result<TerminalPin> {
+pub(crate) fn terminal_pin(path: &Path, snapshot: &Snapshot, expected_root: &Hash) -> Result<TerminalPin> {
     let width = width(3)?;
     let mut stream = exact_file(path, 335 + u64::from(snapshot.count) * (width as u64 + 128))?;
     let mut header = [0; 335];
@@ -269,8 +269,13 @@ pub(crate) fn terminal_pin(path: &Path, snapshot: &Snapshot) -> Result<TerminalP
         stream.read_exact(&mut [0; 128])?;
     }
     eof(&mut stream)?;
+    let root: Hash = state.finalize().into();
+    ensure!(
+        root == *expected_root,
+        "terminal release differs from independently pinned terminal root"
+    );
     Ok(TerminalPin {
-        root: state.finalize().into(),
+        root,
         quorum: format!("{a}{b}"),
     })
 }
@@ -307,7 +312,7 @@ impl Verified<'_> {
     pub(crate) fn tally(
         &self,
         path: &Path,
-        expected: Option<&Hash>,
+        expected: &Hash,
         opener: &Path,
         receipts: &Path,
     ) -> Result<serde_json::Value> {
@@ -316,13 +321,7 @@ impl Verified<'_> {
             "a tally requires the fully verified chain"
         );
         let opener = trusted_binary(opener, &self.snapshot.public, receipts)?;
-        let pin = terminal_pin(path, self.snapshot)?;
-        if let Some(expected) = expected {
-            ensure!(
-                *expected == pin.root,
-                "terminal release differs from independently pinned terminal root"
-            );
-        }
+        let pin = terminal_pin(path, self.snapshot, expected)?;
         let raw = checked_output(
             Command::new(opener)
                 .arg("verify")

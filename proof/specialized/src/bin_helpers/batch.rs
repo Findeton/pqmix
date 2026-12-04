@@ -1,12 +1,10 @@
 //! Public fixed-board commands for the specialized batch relation.
 use anyhow::{ensure, Context, Result};
 use pqmix_relation::Hash;
-use pqmix_specialized::{argument, batch, batch_statement_digest, Circuit, STRICT_REPETITIONS};
+use crate::batch_io::{checked, election_argument as argument, BatchPublic};
+use pqmix_specialized::{batch, batch_statement_digest, Circuit, STRICT_REPETITIONS};
 use serde_json::json;
 use std::path::Path;
-#[path = "../batch_io.rs"]
-mod batch_io;
-use batch_io::{checked, BatchPublic};
 
 const HELP: &str = "Usage
   pqmix-specialized batch pins PUBLIC COUNT STAGE

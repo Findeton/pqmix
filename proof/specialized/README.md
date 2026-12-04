@@ -18,7 +18,7 @@ printf '2\n' | ./run.sh kem specialized cast "$WORK/registration" 1 "$ROSTER" "$
 ./run.sh kem specialized verify-cast "$WORK/registration" 1 "$ROSTER" "$SLOTS" 0 "$WORK/ballot"
 ```
 
-The cast reads its research choice from standard input. It samples fresh private coins, forms the ballot and publishes the row, journal and proof together under `$WORK/ballot/public`. The independent verifier takes only the public registration, externally selected pins, slot and public directory. The size command checks a separately sampled clear evaluation. The `trial-` commands measure explicitly weaker repetition counts. A strict verifier rejects those receipts. [Rust command](src/main.rs) · [Circuit and registered slots](src/cast.rs)
+The cast reads its research choice from standard input. It samples fresh private coins, forms the ballot and publishes the row, journal and proof together under `$WORK/ballot/public`. The independent verifier takes only the public registration, externally selected pins, slot and public directory. The size command checks a separately sampled clear evaluation. The `trial-` commands measure explicitly weaker repetition counts. A successful diagnostic cast verification reports `trial_proof_verified=true`, `strict_verification=false` and `proof_verified=false`. A strict verifier rejects those receipts. [Rust command](src/main.rs) · [Circuit and registered slots](src/cast.rs)
 
 ## Whole mixer stage
 
@@ -26,7 +26,7 @@ The cast reads its research choice from standard input. It samples fresh private
 
 ## Rebuild the paper
 
-From the repository root, Tectonic 0.16.9 with its cached TeX bundle produced byte-identical nine-page PDFs in two separate output directories.
+From the repository root, Tectonic 0.16.9 with its cached TeX bundle produced byte-identical ten-page PDFs in two separate output directories.
 
 ```sh
 PAPER_OUT=$(mktemp -d)
