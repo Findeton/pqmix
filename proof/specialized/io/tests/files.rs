@@ -135,3 +135,123 @@ fn election_view_domain_uses_the_exact_packed_event_length() {
     }
     assert!(proof_bytes(R, u64::MAX, 1).is_err());
 }
+
+fn view_test_circuit(
+    c: &mut pqmix_specialized::Circuit<'_>,
+    events: u64,
+    witness: bool,
+) -> pqmix_specialized::Bit {
+    let mut value = c.input(witness);
+    let right = c.input(witness);
+    // Each AND combines distinct wire IDs, so the builder emits exactly E - 2 ANDs.
+    for _ in 2..events {
+        value = c.and(value, right);
+    }
+    value
+}
+
+#[test]
+fn election_argument_round_trips_strict_proofs_at_view_length_neighbors() {
+    use pqmix_batch_io::election_argument;
+    use pqmix_specialized::STRICT_REPETITIONS;
+
+    let statement = [41; 48];
+    // 251 + ceil(E/8) gives 1,599 and 1,601 bytes respectively.
+    for events in [10_784, 10_793] {
+        let mut proof = Vec::new();
+        let stats = election_argument::prove(&mut proof, &statement, STRICT_REPETITIONS, |c| {
+            Ok(view_test_circuit(c, events, true))
+        })
+        .unwrap();
+        assert_eq!((stats.inputs, stats.ands), (2, events - 2));
+        assert_eq!(stats.proof_bytes, proof.len() as u64);
+        let verified =
+            election_argument::verify(proof.as_slice(), &statement, STRICT_REPETITIONS, |c| {
+                Ok(view_test_circuit(c, events, false))
+            })
+            .unwrap();
+        assert_eq!(verified, stats);
+    }
+}
+
+#[test]
+fn election_argument_rejects_every_fips_view_length_in_proving_and_verification() {
+    use pqmix_batch_io::election_argument;
+    use pqmix_specialized::{argument, STRICT_REPETITIONS};
+
+    let statement = [42; 48];
+    // These eight event counts all pack to a 1,600-byte view hash input.
+    for events in 10_785..=10_792 {
+        let mut proof = Vec::new();
+        let stats = argument::prove(&mut proof, &statement, STRICT_REPETITIONS, |c| {
+            Ok(view_test_circuit(c, events, true))
+        })
+        .unwrap();
+        assert_eq!((stats.inputs, stats.ands), (2, events - 2));
+        let ordinary = argument::verify(proof.as_slice(), &statement, STRICT_REPETITIONS, |c| {
+            Ok(view_test_circuit(c, events, false))
+        })
+        .unwrap();
+        assert_eq!(ordinary, stats);
+
+        let prover_error =
+            election_argument::prove(std::io::sink(), &statement, STRICT_REPETITIONS, |c| {
+                Ok(view_test_circuit(c, events, true))
+            })
+            .unwrap_err();
+        let verifier_error =
+            election_argument::verify(proof.as_slice(), &statement, STRICT_REPETITIONS, |c| {
+                Ok(view_test_circuit(c, events, false))
+            })
+            .unwrap_err();
+        for error in [prover_error, verifier_error] {
+            assert_eq!(
+                error.root_cause().to_string(),
+                "election view length overlaps a FIPS 203 SHAKE256 input",
+                "E={events}: {error:#}"
+            );
+        }
+    }
+}
+
+#[test]
+fn election_argument_checks_middle_response_and_unused_lane() {
+    use pqmix_batch_io::election_argument;
+
+    // Nine diagnostic rounds give two response bytes per event and seven unused lanes.
+    const ROUNDS: u16 = 9;
+    const EVENTS: u64 = 9;
+    let statement = [43; 48];
+    let mut proof = Vec::new();
+    let made = election_argument::prove(&mut proof, &statement, ROUNDS, |c| {
+        Ok(view_test_circuit(c, EVENTS, true))
+    })
+    .unwrap();
+    let verify = |bytes: &[u8]| {
+        election_argument::verify(bytes, &statement, ROUNDS, |c| {
+            Ok(view_test_circuit(c, EVENTS, false))
+        })
+    };
+    assert_eq!(verify(&proof).unwrap(), made);
+
+    // In this single block, the 138-byte header, 9 x 145 commitment/output bytes,
+    // and 9 x 256 opening bytes occupy offsets 0..3747. The nine response words
+    // occupy offsets 3747..3765. Word index 4 is the middle event, a genuine AND.
+    const MIDDLE_LOW: usize = 3_747 + 4 * 2; // Zero-based offset 3,755.
+    const MIDDLE_HIGH: usize = MIDDLE_LOW + 1; // Zero-based offset 3,756.
+    assert_eq!(proof.len(), 3_765);
+    proof[MIDDLE_LOW] ^= 1; // Occupied lane 0.
+    let error = verify(&proof).unwrap_err();
+    assert!(
+        matches!(
+            error.root_cause().to_string().as_str(),
+            "opened output share mismatch" | "opened commitment mismatch"
+        ),
+        "{error:#}"
+    );
+    proof[MIDDLE_LOW] ^= 1;
+    assert_eq!(proof[MIDDLE_HIGH] & 0x80, 0);
+    proof[MIDDLE_HIGH] |= 0x80; // Unused lane 15 in a nine-round block.
+    let error = verify(&proof).unwrap_err();
+    assert_eq!(error.root_cause().to_string(), "nonzero unused response bits");
+}
