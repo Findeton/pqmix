@@ -1,0 +1,5 @@
+# Independent model reviews
+
+Fable 5.2 at maximum effort reviewed the original published plan at `076a00517e4f`. Its verdict was **REVISE, no blockers** for the bounded research plan. It re-derived the ideal archival hiding argument. It requested the precise private switch relation, full-field challenge arithmetic and explicit qualification of operating-system entropy. It recommended independently freezing the final publication. This implementation includes all four changes, a consumed terminal authorization, two independent public pins, tests of the private equations, an explicit entropy interface and a real-curve transcript that can be reproduced with either of two known witnesses.
+
+This was a text-only review of the two-file planning commit. The referee accessed published GitHub pages through WebFetch. The operator verified the returned report SHA-256 `f6ba7cd41501e771555c3587db642c0893bb0849186202b74788f56887bc7d30`. A code-review verdict applies only to the named revision and scope. Model review supplies neither a cryptographic audit nor evidence of correctness from actually executing the code.

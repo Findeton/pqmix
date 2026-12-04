@@ -1,16 +1,36 @@
-# A mixnet with a private and a public board
+# pqmix everlasting-privacy research branch
 
-This branch is a fresh Rust research implementation for synthetic elections. Haines, Mosaheb, Müller and Pryvalov identify the commitment-consistent mixnet in §7.2 as the promising identifiable-ballot approach. They describe the security of the full protocol as a conjecture. Cuvelier, Pereira and Peters introduce commitment-consistent encryption. We use Pereira's PPATS Table 3 for a bounded public menu of choices and apply the two-board shuffle architecture to it. We design the switching proofs described here specifically for this prototype. [Survey, §7.2](https://petsymposium.org/popets/2023/popets-2023-0017.pdf) · [Original CCE work](https://eprint.iacr.org/2013/216) · [PPATS tables 3 and 4](https://arxiv.org/pdf/1412.7358)
+A fresh Rust implementation mixes synthetic, single-choice ballots on a public commitment board and a confidential ciphertext board. Three mixers prove each routing decision. Two of three trustees open the shuffled votes. An independent reader can verify the public archive against a previously authenticated input and publication pins. The implementation runs all private roles on one machine.
 
-## Protocol plan
+The archive has an information-theoretic privacy argument for honest completed elections with independent uniform secret randomness. Its group-based live proofs and secret-board encryption require classical assumptions. A quantum-capable active participant is outside this profile. The decision after the NSA guidance, the public-data experiment and the remaining assumptions are in the [security analysis](SECURITY.md). [Design](DESIGN.md) · [Measured proof costs](PERFORMANCE.md) · [Review record](REVIEWS.md)
 
-1. Use the prime-order BLS12-381 groups. Let G and H be the standard G1 and G2 generators. Set J to the published empty-message hash-to-G2 point in RFC 9380 Appendix J.10.1. Its discrete logarithm to H must be unknown. Sample independent field scalars exactly by rejection using the operating system. A trusted dealer draws a degree-one polynomial with nonzero constant and slope, distributes shares to trustees 1, 2 and 3 and publishes polynomial commitments. Reject identity keys and degenerate public shares. The prototype runs these roles in one process. Distinct machines, secure channels and a real DKG are deployment assumptions.
-2. For a vote v, put D = rH + vJ on the public board. Keep A = sG and B = rG + sY on the private board, where Y is the joint key. A public disjunctive Schnorr representation proof shows membership of the allowed menu. An independent private representation proof checks the same D against A and B. Private transcript bytes, secret-board hashes and their Fiat–Shamir challenges never enter public serialization. Electronic eligibility, voter authentication, equivocation prevention and voter intention checks are external. An authenticated digest of the entire frozen public input, including the session, policy, keys, ordered slots, commitments and cast proofs, is a verifier input.
-3. Pad to the next power of two using distinct reserved dummy slots and a dedicated dummy label proved at casting. Each of three mixers samples an unbiased Fisher–Yates permutation, routes the permutation through a rearrangeable Beneš network and re-encrypts both lanes at every switch. Each switch independently proves one of the two possible bijections for its public commitments and for its full private ciphertexts. Schnorr OR branches share a challenge on the two lanes, with independent randomness for each lane. All transcripts use typed, length-framed inputs, separate domains, election/board and position binding. This uses O(n log n) switches. An efficient linear-size batch shuffle would require a different proof and analysis.
-4. Verify every public and private cast and mix before releasing any trustee share. Trustees on two distinct registered indices open the final ciphertexts with verified equality-of-discrete-log shares. Reconstruct the group opening O = B − xA. Accept the label only when e(G,D − vJ) = e(O,H). Publish only the shuffled labels and openings. The public verifier independently checks the pinned input board, every public proof, the expected stage and network shape, the final openings and the exact number of dummy labels.
-5. The archive-only privacy target concerns unbounded **future public observers** of honest executions with uniform hidden randomness and a confidential private board. Rerandomized commitments are uniform. For each fixed public switch or cast statement all branches have openings. The distribution of the public OR transcript is independent of the chosen branch with fresh nonces, including for a fixed Fiat–Shamir function. An honest uniform permutation hides the order conditional on the released multiset. Explicitly analyze what the OS randomness, serialization, authentication, padding and publication policy add to this model. A network recorder, a trustee with private history, an active quantum participant and an archive containing secret-board data are outside this result. Group-based encryption and integrity are classical. Receipt-freeness, availability, quantum election-time soundness and full malicious-party privacy remain open.
-6. Pin a small pure-Rust dependency graph and document published registry owners, upstream governance, source URLs, licenses and any unresolved jurisdiction. Review package/project stewardship using public evidence. Individual contributors' nationality cannot be certified from source metadata. First-party code forbids unsafe Rust. The target platform is Unix with an OS random device.
+## Run
 
-## Validation and review
+Use Rust 1.96.0 on Unix. The only project sources are Rust. Download locked dependencies once, then runs can be offline.
 
-Verify official curve and hash vectors, threshold reconstruction for every two-of-three pair, public and private proof mutations, wrong context and roster, padding and vote policy, canonical encodings, truncation/trailing bytes, archive bounds, and structuring of public-only output. Exhaustively route small permutations and test non-power-of-two elections. Run the ordinary CLI to produce an archive and verify it in a separate process using its retained input pin. Measure wall time, CPU, peak RSS and archive bytes on felix4 at multiple list sizes with a single native thread. Use locked release and debug tests, formatting and strict Clippy. Ask Fable 5.2 at maximum effort to review the plan and then the published code. Request particular scrutiny of correctness, efficiency, readable idiomatic Rust and test adequacy. Record exactly which parts the reviewer inspected and which experiments were run by the author.
+```sh
+cargo build --locked --release
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo fmt --all -- --check
+./target/release/pqmix-ppat demo 8 election.bin
+```
+
+Retain the two 128-character hexadecimal values printed after `pin=` and `publication=`. Set PIN and PUBLICATION to those values for verification. In an election, the verifier would receive this value from an authenticated source independent of the archive. This example uses the locally generated fixture pin.
+
+```sh
+./target/release/pqmix-ppat verify election.bin "$PIN" "$PUBLICATION"
+```
+
+The eight-ballot example returns counts `[3, 3, 2]`. The CLI permits 1–1,024 ballots. The library accepts 2–16 public choice labels. Zero is reserved for padding. The archive is published atomically to a new path after all checks succeed. A separate `demo-tape` entry point reads all the secret draws from standard input. It requires a private, fresh, independent uniform source to support the archive theorem. A short stream fails closed.
+
+The separate [hash-based commitment experiment](SECURITY.md#hash-based-research-path-for-a-quantum-capable-election-time-adversary) takes a first step toward a post-quantum live profile. The complete runnable mixnet uses the PPATS profile.
+
+## Implementation
+
+- [Group operations and randomness](src/group.rs) implement PPATS using the checked BLS12-381 library, rejection sampling, an RFC 9380 generator and length-framed BLAKE2b transcripts. [Dependency provenance](DEPENDENCIES.md)
+- [Proofs](src/proof.rs) share a disjunctive Schnorr implementation across public commitments and private ciphertexts. [Routing](src/routing.rs) realizes a uniformly sampled permutation with a fixed Beneš network.
+- [Election](src/election.rs) verifies casts and both views of every switch before creating a value eligible for trustee opening. [Threshold opening](src/threshold.rs) checks distinct registered shares and verifies pairing openings.
+- [Public archive](src/archive.rs) uses fixed-size canonical subgroup elements and lengths inferred from the authenticated header. Proofs are streamed by layer. The verifier holds the current wires and the initial public casts, bounded by the menu size. The producer also holds O(N log N) one-byte routing decisions for a single mixer. [Tests](src/tests.rs) · [CLI tests](tests/cli.rs)
+
+The synthetic vote pattern is public. Successful runs test correctness and resource use. Their timings cannot establish vote privacy or deployment readiness.
