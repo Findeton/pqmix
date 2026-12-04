@@ -44,3 +44,5 @@ done
 ```
 
 The measured 1,000-row production freeze plus route peaked at 33,882,112 resident bytes. The same operations at 100,000 rows used 2,058,420,224 resident bytes. They measured increasing memory with list size. The CPU cutoff at 1,000 rows yielded no receipt. The meter records all exit values and the exact commands. The separate small-count measurements include completed public verifications. [Budget measurements and wire-size estimates](../../evidence/kem/specialized-budget-diagnostic.json) · [Strict batch proof measurements](../../evidence/kem/specialized-batch-measurements.json) · [Strict cast measurement](../../evidence/kem/specialized-cast-benchmark.json) · [STEP baseline](../../evidence/kem/specialized-step-baseline.json)
+
+The routing source digest in the benchmark covers the network and route-in-place function bodies. Separate tests and the authenticated production binary cover the range guard.
