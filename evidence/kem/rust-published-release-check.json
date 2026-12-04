@@ -1,0 +1,64 @@
+{
+  "commit": "67ccb099056f171275ab9b5768b884365a4b60209c66efe83d25ce76929b9b38",
+  "fresh_source": "git archive of the published commit, separate empty Cargo targets",
+  "host": "macOS arm64",
+  "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "cargo_network": "offline, preexisting registry cache; empty compiled targets",
+  "first_party_entry_point": "./run.sh kem",
+  "started_utc": "2026-12-04T11:35:21.680563+00:00",
+  "finished_utc": "2026-12-04T11:37:20.184530+00:00",
+  "tests": [
+    {
+      "operation": "Eight synthetic ballots through ./run.sh kem",
+      "exit_code": 0
+    },
+    {
+      "operation": "Separate terminal verifier on the published fixed vector",
+      "exit_code": 0
+    },
+    {
+      "operation": "Build and start the public Rust board verifier",
+      "exit_code": 0
+    },
+    {
+      "operation": "Build and start the Rust election controller",
+      "exit_code": 0
+    },
+    {
+      "operation": "Build Rust fixture and create a two-ballot positive diagnostic",
+      "exit_code": 0
+    },
+    {
+      "operation": "Scan actual synthetic ciphertexts through the Rust observer",
+      "exit_code": 0
+    },
+    {
+      "operation": "Fresh Rust registration with six separate role keys",
+      "exit_code": 0
+    },
+    {
+      "operation": "Stop the registered session before casting",
+      "exit_code": 0
+    }
+  ],
+  "eight_ballot_counts": [
+    3,
+    3,
+    2
+  ],
+  "fixed_vector_counts": [
+    1,
+    0,
+    0
+  ],
+  "fixed_vector_root": "c00c175449fb46a28c272b5550858b84fce09a4b0a6bd0f5f14e5d94d3f486865beaf83277a2e32f95c338be5a51d116",
+  "Go_or_Python_source_files_in_entire_committed_tree": [],
+  "PATH_programs_disabled": [
+    "go",
+    "gofmt",
+    "python",
+    "python3"
+  ],
+  "attempts_to_invoke_disabled_programs": 0,
+  "scope": "The native positive paths, structural scan, registration and stop ran in separate processes. This check generates no STARK receipt."
+}

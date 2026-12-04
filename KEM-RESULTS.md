@@ -49,6 +49,10 @@ Both honest executions matched their independently constructed public journals b
 
 **Previously measured on the same Mac.** Three synthetic, signed wbraid runs with 1,000 single-ciphertext Ristretto ballots, three mixers, three trustees and a three-of-three release gave a median of **2.632 seconds wall**, **2.374 seconds combined CPU** and **17.09 MiB peak RSS**. Those runs included the upstream cryptographic board proofs. The Rust KEM transport took **1.788 seconds** and **2.53 MiB** for native envelope and terminal processing, with two-of-three payload recovery. Its cast and shuffle receipt costs are additional. A speed ratio for the two complete protocols cannot be inferred from these runs. The Step checkout and live voting systems were untouched by this release. [Recorded wbraid commands, trials and source identities](evidence/kem/wbraid-1000.json)
 
+## Clean release check
+
+**Verified.** A fresh archive of published commit `67ccb099` built offline with Rust 1.96.0, a preloaded dependency registry and empty Cargo build targets. The root command ran the eight-ballot demo, checked the fixed terminal vector, built both public-verification and election commands, generated and inspected a two-ballot diagnostic board, then registered and stopped a fresh two-slot election. Test guards rejected any attempted invocation of Go, gofmt, Python or Python 3. All eight operations succeeded with zero guard invocations. The complete published Git tree contained zero Go or Python source files. [Recorded release check](evidence/kem/rust-published-release-check.json)
+
 ## Reproduce
 
 From the repository root, use the normal commands below. The longer experiments accept a fresh output directory and enough disk for their real synthetic boards. A public 100,000-ballot scan needs about 3.04 GB for its fixture in addition to process memory and workspace. The protocol, verifier, fixture and measurement programs are Rust.
