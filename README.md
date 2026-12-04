@@ -4,6 +4,8 @@ A fresh Rust implementation mixes synthetic, single-choice ballots on a public c
 
 The default CLI uses an operating-system CSPRNG. The archive has an information-theoretic privacy argument for honest completed elections with independent uniform secret randomness. Its group-based live proofs and secret-board encryption require classical assumptions. A quantum-capable active participant is outside this profile. The decision after the NSA guidance, the public-data experiment and the remaining assumptions are in the [security analysis](SECURITY.md). [Design](DESIGN.md) · [Measured proof costs](PERFORMANCE.md) · [Review record](REVIEWS.md)
 
+The final felix4 build mixed and audited 1,000 synthetic ballots on one thread. Producing the election used 749.09 CPU seconds and a separate public verification used 138.30. Peak process RAM was 4.28 MB and the public archive occupied 11.55 MB. Together they used 272.2 times the same-machine STEP baseline. The current proof misses the 2× CPU target. The [measurements](PERFORMANCE.md) give the two workloads, raw data, role limits and scale curve. The [whole-list proof candidate](SECURITY.md#a-whole-list-proof-candidate) describes the security and performance checks for a replacement.
+
 ## Run
 
 Use Rust 1.96.0 on Unix. The only project sources are Rust. Download locked dependencies once, then runs can be offline.
@@ -11,6 +13,7 @@ Use Rust 1.96.0 on Unix. The only project sources are Rust. Download locked depe
 ```sh
 cargo build --locked --release
 cargo test --locked
+cargo test --locked --release
 cargo clippy --locked --all-targets -- -D warnings
 cargo fmt --all -- --check
 ./target/release/pqmix-ppat demo 8 election.bin

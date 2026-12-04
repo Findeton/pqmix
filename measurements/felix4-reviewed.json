@@ -3,6 +3,174 @@
   "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
   "completed_runs": [
     {
+      "n": 1,
+      "choices": 3,
+      "padded": 2,
+      "switches": 3,
+      "archive_bytes": 1839,
+      "counts": [
+        1,
+        0,
+        0
+      ],
+      "produce": {
+        "wall_s": 0.123188,
+        "cpu_s": 0.121092,
+        "peak_rss_bytes": 3211264
+      },
+      "verify": {
+        "wall_s": 0.02742,
+        "cpu_s": 0.026973,
+        "peak_rss_bytes": 2633728
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 3,
+      "choices": 3,
+      "padded": 4,
+      "switches": 18,
+      "archive_bytes": 8273,
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "produce": {
+        "wall_s": 0.676095,
+        "cpu_s": 0.616088,
+        "peak_rss_bytes": 3264512
+      },
+      "verify": {
+        "wall_s": 0.159931,
+        "cpu_s": 0.139551,
+        "peak_rss_bytes": 2633728
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 8,
+      "choices": 3,
+      "padded": 8,
+      "switches": 60,
+      "archive_bytes": 25877,
+      "counts": [
+        3,
+        3,
+        2
+      ],
+      "produce": {
+        "wall_s": 1.738598,
+        "cpu_s": 1.710868,
+        "peak_rss_bytes": 3125248
+      },
+      "verify": {
+        "wall_s": 0.422835,
+        "cpu_s": 0.41116,
+        "peak_rss_bytes": 2658304
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 32,
+      "choices": 3,
+      "padded": 32,
+      "switches": 432,
+      "archive_bytes": 176813,
+      "counts": [
+        11,
+        11,
+        10
+      ],
+      "produce": {
+        "wall_s": 13.960589,
+        "cpu_s": 12.961602,
+        "peak_rss_bytes": 3117056
+      },
+      "verify": {
+        "wall_s": 3.035527,
+        "cpu_s": 2.819181,
+        "peak_rss_bytes": 2678784
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 128,
+      "choices": 3,
+      "padded": 128,
+      "switches": 2496,
+      "archive_bytes": 1001741,
+      "counts": [
+        43,
+        43,
+        42
+      ],
+      "produce": {
+        "wall_s": 71.821515,
+        "cpu_s": 69.825252,
+        "peak_rss_bytes": 3260416
+      },
+      "verify": {
+        "wall_s": 13.770611,
+        "cpu_s": 13.617815,
+        "peak_rss_bytes": 2985984
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 128,
+      "choices": 3,
+      "padded": 128,
+      "switches": 2496,
+      "archive_bytes": 1001741,
+      "counts": [
+        43,
+        43,
+        42
+      ],
+      "produce": {
+        "wall_s": 72.445195,
+        "cpu_s": 70.115436,
+        "peak_rss_bytes": 3264512
+      },
+      "verify": {
+        "wall_s": 15.822988,
+        "cpu_s": 14.876045,
+        "peak_rss_bytes": 2908160
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 2
+    },
+    {
+      "n": 512,
+      "choices": 3,
+      "padded": 512,
+      "switches": 13056,
+      "archive_bytes": 5186189,
+      "counts": [
+        171,
+        171,
+        170
+      ],
+      "produce": {
+        "wall_s": 378.575606,
+        "cpu_s": 365.090893,
+        "peak_rss_bytes": 3723264
+      },
+      "verify": {
+        "wall_s": 73.205971,
+        "cpu_s": 71.499459,
+        "peak_rss_bytes": 3518464
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
       "n": 1000,
       "choices": 3,
       "padded": 1024,
@@ -23,7 +191,120 @@
         "cpu_s": 163.704316,
         "peak_rss_bytes": 4100096
       },
-      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758"
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
+    },
+    {
+      "n": 1024,
+      "choices": 16,
+      "padded": 1024,
+      "switches": 29184,
+      "archive_bytes": 12403853,
+      "counts": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "produce": {
+        "wall_s": 921.965921,
+        "cpu_s": 893.433825,
+        "peak_rss_bytes": 5619712
+      },
+      "verify": {
+        "wall_s": 184.051055,
+        "cpu_s": 176.848459,
+        "peak_rss_bytes": 6770688
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+      "trial": 1
     }
-  ]
+  ],
+  "final_release": {
+    "source_revision": "d1e030fd602f409e8de95a4aca1b40932f390ad07ba0e128d603a7dde1bcb671",
+    "run": {
+      "n": 1000,
+      "choices": 3,
+      "padded": 1024,
+      "switches": 29184,
+      "archive_bytes": 11548813,
+      "counts": [
+        334,
+        333,
+        333
+      ],
+      "produce": {
+        "wall_s": 764.363022,
+        "cpu_s": 749.086999,
+        "peak_rss_bytes": 4280320
+      },
+      "verify": {
+        "wall_s": 139.32818,
+        "cpu_s": 138.303363,
+        "peak_rss_bytes": 3981312
+      },
+      "binary_sha256": "3985f0e18ccc3e330f7f59717167390a626e9a67bea151b6c5bb2ae95ee26a99"
+    }
+  },
+  "host": {
+    "name": "felix4",
+    "kernel": "6.1.0-57-cloud-amd64",
+    "cpu": "Intel Xeon Platinum 8481C",
+    "rustc": "1.96.0",
+    "limits": {
+      "cpu_quota": 1,
+      "nice": 10,
+      "memory_bytes": 2147483648
+    },
+    "memory_meter": "native /proc/self/status VmHWM multiplied by 1024",
+    "cpu_meter": "child user plus system CPU seconds"
+  },
+  "producer_phase_example": {
+    "source_revision": "d1e030fd602f409e8de95a4aca1b40932f390ad07ba0e128d603a7dde1bcb671",
+    "example": "entropy_budget",
+    "observed_stdout": [
+      "phase=setup wall_s=0.004878 cpu_s=0.003190",
+      "phase=casts wall_s=0.149927 cpu_s=0.143666",
+      "phase=mixer_0 wall_s=0.644908 cpu_s=0.596065",
+      "phase=mixer_1 wall_s=0.617898 cpu_s=0.602649",
+      "phase=mixer_2 wall_s=0.612445 cpu_s=0.565351",
+      "phase=openings wall_s=0.094888 cpu_s=0.079124",
+      "ballots=6 secret_stream_bytes=42376 archive_bytes=25621 tally=[2, 2, 2]",
+      "phase=setup wall_s=0.007587 cpu_s=0.007552",
+      "phase=casts wall_s=2.686065 cpu_s=2.563485",
+      "phase=mixer_0 wall_s=24.086747 cpu_s=22.787444",
+      "phase=mixer_1 wall_s=24.031551 cpu_s=23.217583",
+      "phase=mixer_2 wall_s=23.316856 cpu_s=22.510172",
+      "phase=openings wall_s=1.139975 cpu_s=1.125610",
+      "ballots=128 secret_stream_bytes=1668232 archive_bytes=1001741 tally=[43, 43, 42]"
+    ]
+  },
+  "commitment_example": {
+    "source_revision": "d1e030fd602f409e8de95a4aca1b40932f390ad07ba0e128d603a7dde1bcb671",
+    "example": "hiding_commitment",
+    "n": 1000,
+    "public_bytes": 178000,
+    "wall_s": 0.002129,
+    "scope": "standalone commitment creation, encoding, decoding and opening checks"
+  },
+  "reference_step": {
+    "ballots": 1000,
+    "median_signed_cli_cpu_s": 3.260185,
+    "median_signed_cli_wall_s": 3.274691,
+    "median_peak_rss_bytes": 17543168,
+    "separately_timed_public_replay": false,
+    "source": "https://github.com/Findeton/pqmix/blob/bf46270a7fdee98a985e4e04e16aa5a2deec6387fedc40bf1729026a09e1af2a/specialized-measurements.tex"
+  }
 }
