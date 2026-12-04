@@ -772,6 +772,68 @@
     "The run measured four proofs at N=1. It supplies no full-election timing or memory figure at a larger N, cryptographic strength estimate, or deployment certification."
   ],
   "total_public_proof_bytes": 4377633704,
+  "final_source_replay": {
+    "status": "verified locally from exactly the same frozen public evidence",
+    "update": "Observer reran all checks using the final Rust public board and election binaries, including the later immutable COW/mapped storage and shared canonical byte validation changes. The verification circuit IDs and witnesses stayed fixed; no new proofs were generated for this replay.",
+    "start_utc": "2026-12-04T13:21:22Z",
+    "end_utc": "2026-12-04T13:25:53Z",
+    "argv": [
+      "/usr/bin/sandbox-exec",
+      "-f",
+      "$RUN/observer/verifier-seatbelt.sb",
+      "/usr/bin/env",
+      "-i",
+      "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+      "$RUN/observer/final-trusted/pqmix-election",
+      "--board",
+      "$RUN/observer/final-trusted/pqmix-board",
+      "--opener",
+      "$RUN/observer/final-trusted/pqmix-kem",
+      "--synthetic-pins",
+      "--pins",
+      "$RUN/observer/authority/final.json",
+      "verify",
+      "$RUN/observer/bundle"
+    ],
+    "public_binary_sha256": {
+      "pqmix-board": "bf9966322d11f87334dd9d2ad04ad638247eeb249c56acbc5ec3dde92650f09a",
+      "pqmix-election": "2da5241bf21fdbfab15092bf308ce5bd6ba2fbf7aa54cee33a0f4e9ef4d947e1",
+      "pqmix-kem": "6e5b93130c8fad7da6279c44ec8fd84b48590b11a2ed4e4124d6db2acfced39c"
+    },
+    "cpu_seconds": 160.185,
+    "metrics": {
+      "darwin_per_process_lifetime_peak_bytes": [
+        20103528,
+        18530664,
+        7586128,
+        7553336,
+        6783312,
+        1687840,
+        98376
+      ],
+      "exit": 0,
+      "limit_mib": 2048,
+      "rss_samples": 923,
+      "sampled_darwin_tree_phys_footprint_bytes": 21480072,
+      "sampled_process_tree_peak_rss_bytes": 21069824,
+      "sampling_errors": [],
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 19513344,
+      "wait4_system_seconds": 7.747,
+      "wait4_user_seconds": 152.438,
+      "wall_seconds": 271.339
+    },
+    "same_public_output": {
+      "counts": [
+        1,
+        0,
+        0
+      ],
+      "quorum": "12",
+      "terminal_root": "84932761d12812495d7389b3ed5e4890da85b451b783f67b23f6056f68f24ade59283e755c7c5795c2546db1dd9e5138"
+    }
+  },
   "measured_primary_phase_totals": {
     "wall_seconds_sum": 1406.809,
     "cpu_seconds_sum": 1098.456,

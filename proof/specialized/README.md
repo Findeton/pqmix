@@ -23,3 +23,15 @@ The cast reads its research choice from standard input. It samples fresh private
 ## Whole mixer stage
 
 `./run.sh kem specialized batch --help` lists the standalone stage prover and public verifier. On fixed synthetic stage files, independently retain the roster and phase anchor before verification. The prover takes the ordered ciphertexts and private opening data. The public verifier reads the ordered ciphertext boards, pinned stage and roster, and a single proof. A complete election additionally requires all authenticated phases, the single-use mixer lifecycle and quorum-authorized release. [Stage experiments](../../SPECIALIZED-BATCH.md) · [Stateful election](../election/README.md) · [Public board verifier](../board/README.md)
+
+## Rebuild the paper
+
+From the repository root, Tectonic 0.16.9 with its cached TeX bundle produced byte-identical nine-page PDFs in two separate output directories.
+
+```sh
+PAPER_OUT=$(mktemp -d)
+SOURCE_DATE_EPOCH=1796342400 tectonic --only-cached --outdir "$PAPER_OUT" pqmix-specialized.tex
+shasum -a 256 "$PAPER_OUT/pqmix-specialized.pdf"
+```
+
+On a first build, omit `--only-cached` to populate the local TeX bundle. The measured publication, TeX source and tables are at the repository root. [Paper PDF](../../pqmix-specialized.pdf) · [Manuscript](../../pqmix-specialized.tex) · [Measurement tables](../../specialized-measurements.tex)
