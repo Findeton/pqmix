@@ -1,8 +1,8 @@
 # Performance on felix4
 
-One thread produced and independently verified a complete public archive for 1,000 synthetic votes. The run used 11,548,813 public bytes and at most 4,198,400 resident bytes in either Rust process. Producing the record and checking it a second time consumed 773.380 CPU seconds. The same-host STEP allowance was 6.520370 CPU seconds.
+At the reviewed production revision `1b30ef978c3a`, 1,000 synthetic ballots with three choices yielded the tally [334,333,333]. On one thread the producer used 833.803 wall / 806.756 CPU seconds and 4,341,760 peak resident bytes. Independent two-pin verification took 168.848 wall / 163.704 CPU seconds and 4,100,096 resident bytes. The public archive occupied 11,548,813 bytes. Against the same-host historical STEP median of 3.260185 CPU seconds, that is **247.5×** for the producer including its internal checks, or **297.7×** with the separate public audit. The run stayed within 4 GB process RAM at this size and exceeded the 2× CPU budget. Additional list and menu sizes and the final diagnostics-only CLI revision are being measured separately. [Exact production source and raw row](measurements/felix4-reviewed.json)
 
-## Complete runs
+## Earlier production revision
 
 The machine was a shared Intel Xeon Platinum 8481C Linux guest (6.1.0-57-cloud-amd64). The main table records revision `5f9a781408c5`. Later branch revisions preserve its public format and change the private proof schedule and performance. Each process ran in an offline Docker container with a one-CPU quota, 2 GiB memory limit and nice 10. The native x86-64 executable used Rust 1.96.0, locked release dependencies and a single thread. Its SHA-256 was `04095d6b7879cbe9e00f743b1993c1c4e18480e85125904e22deed30a111e5dd`. Each row used fresh OS randomness and a fixed vote pattern cycling through 1, 2 and 3. Three mixers and two opening trustees operated in one producer process. A new process verified the resulting public archive against both pins. The operator independently checked the final publication digest with Python's standard-library BLAKE2b.
 

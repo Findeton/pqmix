@@ -1,0 +1,29 @@
+{
+  "source_revision": "1b30ef978c3a64e43c2f8b6840cda21a68b1c8608abced6ad0321e9126bef88f",
+  "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758",
+  "completed_runs": [
+    {
+      "n": 1000,
+      "choices": 3,
+      "padded": 1024,
+      "switches": 29184,
+      "archive_bytes": 11548813,
+      "counts": [
+        334,
+        333,
+        333
+      ],
+      "produce": {
+        "wall_s": 833.803386,
+        "cpu_s": 806.755649,
+        "peak_rss_bytes": 4341760
+      },
+      "verify": {
+        "wall_s": 168.847874,
+        "cpu_s": 163.704316,
+        "peak_rss_bytes": 4100096
+      },
+      "binary_sha256": "f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758"
+    }
+  ]
+}
