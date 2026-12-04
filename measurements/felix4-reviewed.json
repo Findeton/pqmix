@@ -312,5 +312,39 @@
     "build": "cargo build --locked --release",
     "producer": "PQMIX_REPORT_RSS=1 ./target/release/pqmix-ppat demo N archive.ppat K",
     "public_verifier": "PQMIX_REPORT_RSS=1 ./target/release/pqmix-ppat verify archive.ppat INPUT_PIN PUBLICATION_PIN"
+  },
+  "independent_release_rebuild": {
+    "reference_tree": "e802a5c6f86ce7514b8514ce7ac5e31b9d30ac11f84a938bf00bbbdae4e81ae3",
+    "production_source_revision": "d1e030fd602f409e8de95a4aca1b40932f390ad07ba0e128d603a7dde1bcb671",
+    "independent_build_matches": 2,
+    "toolchain_image": "sha256:f66005580996e748b20992d29b8c45d5bbd2b040922e6d930ddf4c55477a3dcf",
+    "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "source_mount": "/src",
+    "cargo_home": "/cargo",
+    "release_build_jobs": 2,
+    "release_build_flags": "--locked --offline --release",
+    "run": {
+      "n": 1000,
+      "choices": 3,
+      "padded": 1024,
+      "switches": 29184,
+      "archive_bytes": 11548813,
+      "counts": [
+        334,
+        333,
+        333
+      ],
+      "produce": {
+        "wall_s": 712.343298,
+        "cpu_s": 694.891119,
+        "peak_rss_bytes": 4329472
+      },
+      "verify": {
+        "wall_s": 140.255716,
+        "cpu_s": 138.01094,
+        "peak_rss_bytes": 4038656
+      },
+      "binary_sha256": "76c3e578d935e713e6b1fa86210cedf0d2c0444293440f2e0ce1e5ef81f2c3c7"
+    }
   }
 }

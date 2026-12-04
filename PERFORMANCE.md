@@ -11,6 +11,28 @@ The release at `d1e030fd602f` verified a complete election with 1,000 synthetic 
 
 Three earlier complete, signed 1,000-ballot STEP/Ristretto trials on the same Linux guest had medians of 3.260185 CPU seconds, 3.274691 wall seconds and 17,543,168 resident bytes. That timer included ballot checks, three mixes, six verified endorsements and three-of-three decryption. The two-of-three PPATS producer alone used 229.8× STEP's CPU. Including a second public replay raises the PPATS cost to 887.390 CPU seconds, 272.2× the same baseline. STEP had no separately timed external replay. The budget was 6.520370 CPU seconds. Process RAM was below 4 GB throughout the tested range. No numeric disk ceiling was specified. [STEP source, results and role coverage](https://github.com/Findeton/pqmix/blob/bf46270a7fdee98a985e4e04e16aa5a2deec6387fedc40bf1729026a09e1af2a/specialized-measurements.tex)
 
+### Rebuild repeat
+
+A second complete 1,000-ballot run used the release executable produced identically in two separately populated target directories on felix4. Both copies had SHA-256 `76c3e578d935e713e6b1fa86210cedf0d2c0444293440f2e0ce1e5ef81f2c3c7`. The production source matches `d1e030fd602f`. Revision `e802a5c6f86c` adds test assertions and documentation. The two new builds reproduced each other's bytes. Their binary fingerprint differs from the earlier measured build above, so the two timings have separate records. Both independently processed fresh synthetic elections and verified the same tally and archive length.
+
+| Phase of the rebuild repeat | Wall seconds | CPU seconds | Peak process RSS, bytes |
+|---|---:|---:|---:|
+| Producer including internal checks | 712.343 | 694.891 | 4,329,472 |
+| Separate public verifier | 140.256 | 138.011 | 4,038,656 |
+
+The repeat used 832.902 total CPU seconds, 255.5× the signed STEP median. Its producer alone used 213.1× the STEP median. Hashing the file outside the timed Rust processes reproduced the full publication pin. The earlier build and the repeat are individual observations on a shared guest.
+
+The repeat used the preinstalled Linux x86-64 Rust 1.96.0 compiler, commit `ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96`, in the local Docker image `sha256:f66005580996e748b20992d29b8c45d5bbd2b040922e6d930ddf4c55477a3dcf`. The source was mounted at `/src`, the fetched locked dependencies at `/cargo`, and the build volume at `/target`. The executable used the default release profile and two build jobs. At runtime the meter allowed one CPU and 2 GiB, with nice 10 and idle I/O priority. The commands below show the rebuild environment inside that image. The timer and verifier commands below the scale table reproduce the workload.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.96.0
+export PATH=/usr/local/rustup/toolchains/1.96.0-x86_64-unknown-linux-gnu/bin:$PATH
+export CARGO_HOME=/cargo CARGO_TARGET_DIR=/target/hash-review CARGO_BUILD_JOBS=2
+cd /src
+cargo build --locked --offline --release
+sha256sum /target/hash-review/release/pqmix-ppat
+```
+
 ## Scaling and repeat measurements
 
 The scale campaign used source `1b30ef978c3a` and binary SHA-256 `f01f90ea28604784e3ac82e350cc58f199045ebb6a888943429e4b6f8985f758`. This source contains the final mix protocol, full-field OR work schedule, election-key multiplication cache and consumed decryption authorizations. The later release changed optional diagnostic output handling and the separate experimental hash commitment. The table and the release result above identify their actual executables.
