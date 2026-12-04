@@ -1,0 +1,71 @@
+$ tools/r0vm --version
+exit=0
+stdout:
+risc0-r0vm 3.1.0
+stderr:
+(empty)
+
+$ rust/bin/rustc -Vv
+exit=0
+stdout:
+rustc 1.97.0-dev (e638c6cfe 2026-07-15)
+binary: rustc
+commit-hash: e638c6cfea1eff5fbbb24a27e60538e3760d21b8
+commit-date: 2026-07-15
+host: aarch64-apple-darwin
+release: 1.97.0-dev
+LLVM version: 22.1.6
+stderr:
+(empty)
+
+$ shasum -a 256 cargo-risczero-aarch64-apple-darwin.tgz rust-toolchain-aarch64-apple-darwin.tar.gz tools/r0vm
+exit=0
+stdout:
+3b50b0393b8e4158e7129add4cfe0cbc536e994b5abc6a3a435e1e6b841c0990  cargo-risczero-aarch64-apple-darwin.tgz
+85070d82aebbe8e1027e75f2cd0c781f5c82c0ae7e06697218be9d8b71dec15d  rust-toolchain-aarch64-apple-darwin.tar.gz
+52651dc0fd0afbe6cf91bf6bf67f7da63c56a1d5f3fdcdda617f9c75e3eae5fd  tools/r0vm
+stderr:
+(empty)
+
+$ shasum -a 256 pqmix-guest.bin relocated-build/pqmix-guest.bin
+exit=0
+stdout:
+40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad  pqmix-guest.bin
+40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad  relocated-build/pqmix-guest.bin
+stderr:
+(empty)
+
+$ cmp pqmix-guest.bin relocated-build/pqmix-guest.bin
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ tools/r0vm --id --elf pqmix-guest.bin
+exit=0
+stdout:
+7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+stderr:
+(empty)
+
+$ tools/r0vm --id --elf relocated-build/pqmix-guest.bin
+exit=0
+stdout:
+7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+stderr:
+(empty)
+
+$ host-target/release/pqmix-proof pack guest-target/riscv32im-risc0-zkvm-elf/release/pqmix-guest <FRESH_COMBINED>
+exit=0
+stdout:
+7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+stderr:
+(empty)
+
+$ cmp pqmix-guest.bin <FRESH_COMBINED>
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)

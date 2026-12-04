@@ -1,0 +1,66 @@
+{
+  "archive_bytes": 524000335,
+  "ballots": 100000,
+  "command": [
+    "demo",
+    "-n",
+    "100000",
+    "-kem",
+    "mlkem1024",
+    "-quorum",
+    "12",
+    "-tmp",
+    "$SCRATCH",
+    "-out",
+    "$SCRATCH/terminal.pqmx"
+  ],
+  "os_time_output": [
+    "      208.81 real       140.07 user         8.39 sys",
+    "            13615104  maximum resident set size",
+    "                   0  average shared memory size",
+    "                   0  average unshared data size",
+    "                   0  average unshared stack size",
+    "                3643  page reclaims",
+    "                  23  page faults",
+    "                   0  swaps",
+    "                   0  block input operations",
+    "                   0  block output operations",
+    "                   0  messages sent",
+    "                   0  messages received",
+    "                   0  signals received",
+    "               89919  voluntary context switches",
+    "              500684  involuntary context switches",
+    "       1862217815413  instructions retired",
+    "        443792326847  cycles elapsed",
+    "            13484392  peak memory footprint"
+  ],
+  "output": {
+    "ballots": 100000,
+    "cast_proofs_verified": false,
+    "cast_s": 76.696963583,
+    "counts": [
+      33334,
+      33333,
+      33333
+    ],
+    "initial_bytes_per_ballot": 10044,
+    "mix_s": [
+      41.112117375,
+      36.255959708,
+      21.8668625
+    ],
+    "opening_s": 32.666883458,
+    "quorum": "12",
+    "scheme": "mlkem1024",
+    "shuffle_proofs_verified": false,
+    "terminal_openings": "verified",
+    "terminal_root": "1a713fbf9da82b8f2c6ee3445f0fe8865d0f5b19222d76580f36273743684a3385fded9f97edd768d35de12c47cb1632",
+    "working_board_peak_bytes": 1844400000
+  },
+  "rss_bytes": 13615104,
+  "runtime": "Rust release, sequential native transport",
+  "scope": "demo",
+  "system_s": 8.39,
+  "user_s": 140.07,
+  "wall_s": 208.815070542
+}

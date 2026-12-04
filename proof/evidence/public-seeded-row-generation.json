@@ -1,0 +1,24 @@
+{
+  "command": [
+    "../relation-work/target/release/pqmix-fixture",
+    "row",
+    "public-fixed-row.witness",
+    "public-fixed-row.journal",
+    "public-example.seed"
+  ],
+  "darwin_per_process_lifetime_peak_bytes": [
+    24723768
+  ],
+  "exit": 0,
+  "limit_mib": 128,
+  "rss_samples": 486,
+  "sampled_darwin_tree_phys_footprint_bytes": 24723768,
+  "sampled_process_tree_peak_rss_bytes": 36421632,
+  "sampling_errors": [],
+  "sleep_between_samples_seconds": 0.2,
+  "stopped_for_memory": false,
+  "wait4_maxrss_bytes": 37797888,
+  "wait4_system_seconds": 1.391,
+  "wait4_user_seconds": 101.609,
+  "wall_seconds": 127.574
+}

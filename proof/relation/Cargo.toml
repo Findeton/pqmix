@@ -1,0 +1,24 @@
+[package]
+name = "pqmix-relation"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[features]
+default = []
+fixtures = ["host-opening"]
+host-opening = []
+
+[dependencies]
+aes-gcm = { version = "=0.10.3", default-features = false, features = ["aes", "alloc"] }
+hkdf = { version = "=0.12.4", default-features = false }
+hmac = { version = "=0.12.1", default-features = false }
+ml-kem = { version = "=0.3.4", default-features = false, features = ["hazmat"] }
+sha2 = { version = "=0.10.9", default-features = false }
+
+[[bin]]
+name = "pqmix-fixture"
+path = "src/bin/fixture.rs"
+required-features = ["fixtures"]

@@ -1,0 +1,40 @@
+[
+  {
+    "case": "unset trusted binary",
+    "command": [
+      "host-target/release/pqmix-proof",
+      "execute",
+      "pqmix-guest.bin",
+      "../relation-work/sample-row.witness",
+      "../relation-work/sample-row.journal"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Error: set PQMIX_R0VM to the trusted absolute r0vm path\n"
+  },
+  {
+    "case": "relative trusted binary",
+    "command": [
+      "host-target/release/pqmix-proof",
+      "execute",
+      "pqmix-guest.bin",
+      "../relation-work/sample-row.witness",
+      "../relation-work/sample-row.journal"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Error: PQMIX_R0VM must be an absolute path to a trusted local executable\n"
+  },
+  {
+    "case": "development mode",
+    "command": [
+      "host-target/release/pqmix-proof",
+      "verify",
+      "../relation-work/sample-row.journal",
+      "/dev/null"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Error: unset RISC0_DEV_MODE; this profile requires real receipts\n"
+  }
+]

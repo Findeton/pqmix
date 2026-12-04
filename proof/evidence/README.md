@@ -1,0 +1,30 @@
+# Public-proof measurements
+
+## Rust execution at 11:13 UTC on 4 December 2026
+
+The Rust host matched the independent public journal for a complete six-encapsulation ballot and for one first-stage shuffle row from a 100,000-position board. A full cast proof was running at this cutoff. Independent verification of its receipt, the queued full row proof, and a certified election were still pending. The table reports guest execution. [Rust build, test and measurement transcript](rust-tools-transcript.txt) · [Initial prover output](prover-launch.txt) · [Runnable commands](../README.md)
+
+| Rust guest execution | Public journal | Segments | Private user cycles | Wall | User + system CPU | Kernel maximum RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Complete cast | 173 B | 150 | 31,871,078 | 0.665 s | 0.661 + 0.039 s | 51,265,536 B |
+| First-stage N=100,000 row | 290 B | 28 | 5,759,068 | 0.257 s | 0.162 + 0.030 s | 50,708,480 B |
+
+Both runs used the Rust measurement tool, the released verifier and the pinned local r0vm. The same entry point rejected a noncanonical choice and a truncated row. Its tests exercised process-tree selection, a child error exit, preexisting report preservation and enforcement of a 4 MiB sampled memory limit on a disposable test child. The host's separate test rejected unsupported receipt types. The test using a genuine receipt with a changed seal or a different trusted image was pending at the cutoff. In the transcript, `<STUDY>` replaces the operator's absolute directory prefix. [Commands and raw metrics](rust-tools-transcript.txt) · [Guest inputs and precise journal equality](guest-input-checks.json) · [CLI trust-path checks](trust-path-rejections.json)
+
+The cast came from a fresh one-voter synthetic election. The row came from a different board with 100,000 distinct cast records. It authenticates one hidden input at depth 17 and one public output. Preparing that fixture with the native Rust generator took 141.66 s wall, 110.64 s user + 1.67 s system and 37,879,808 B maximum RSS. The 9,983-byte cast witness and 12,290-byte row witness have run-specific SHA-384 fingerprints. The public example uses a different fixed seed to reproduce an independent cast and 100,000-input row byte-for-byte. [Fixture preparation](../../evidence/kem/row-100000-preparation.time) · [Measured file identities](machine.json) · [Public-seed run](public-seed-check.txt) · [Public seed](public-example-seed.hex)
+
+The separate Rust election controller passed its phase and admission tests. A fresh two-voter run registered the external slots, rejected an untrusted registration and withheld publication after receipt failure. Subsequent private phases require predecessor verification. The run in this transcript stopped before an accepted receipt or tally. [Rust election phase transcript](election-phased-rust.txt)
+
+## Independent image reproduction
+
+A clean compilation of the guest from a second source tree, at a different absolute path with fresh targets, reproduced the original combined image byte-for-byte on this Mac. A later build using the Rust-only driver and current sources reproduced the same 293,152-byte image with SHA-256 `40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad`. The host packer and the official `r0vm --id --elf pqmix-guest.bin` separately returned `7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3`. [Independent hash checks](image-reproduction.txt) · [Clean relocated build](relocated-build.log) · [Current Rust build](rust-tools-transcript.txt)
+
+## Measurement method
+
+The eight-core Apple M1 Pro has 16 GiB of unified memory and ran macOS 26.6.2. The local RISC-V segment prover used two Rayon workers. The pinned crate uses the CPU implementation on this Mac. A one-second stack sample of the active prover showed `CpuHal`, `CpuCircuitHal` and `eval_check`. During a 12.024 s interval, the workstation reported 36,385 swap-in and 28,040 swap-out pages of 16 KiB. Those counters cover all applications. Other study work overlapped part of the cast run. [Machine, versions and paging sample](machine.json) · [Pinned prover implementation](https://github.com/risc0/risc0/blob/v3.1.0/risc0/circuit/rv32im/src/prove/mod.rs#L45-L55)
+
+`pqmix-tools measure` records elapsed time, wait4 CPU time, the kernel's maximum RSS and the sampled sum of process-tree RSS. On Darwin it also records sampled total physical footprint and the per-process lifetime peaks returned by the kernel. It sleeps 0.2 s between surveys. Short operations may finish between samples, shared pages may appear in more than one process's RSS, and individual lifetime peaks can occur at different times. Short guest executions are especially sensitive to scheduling. The original cast started under an earlier resource collector with a separate Darwin footprint survey. The queued independent verifications and the N=100,000 row use the released Rust tool from launch. [Rust measurement implementation](../tools/src/measure.rs)
+
+The `prove` process executes the zkVM, produces the local STARK, verifies it in the SDK, checks the expected journal and pinned image again, then serializes and writes the receipt. Its internal `prove_seconds` stops when the SDK returns. An independent `verify` process takes the expected public journal and the receipt. The original cast started before the host added explicit prover-path and segment-suite assertions. It used the recorded absolute local r0vm, guest image and Poseidon2 profile. The current verifier enforces the released checks. Randomized proving can produce different receipt hashes for identical journals. [Rust host](../host/src/main.rs) · [Receipt fields and limits](receipt-fields.md)
+
+The earlier cast and row records below also executed the same pinned Rust guest. They used an earlier resource collector. Its short row run had one RSS sample. The fresh Rust-only measurements at the top supersede these for reproducing the release. [Earlier cast JSON](released-cast-execute.json) · [Cast output](released-cast-execute.log) · [Earlier row JSON](released-row-execute.json) · [Row output](released-row-execute.log)

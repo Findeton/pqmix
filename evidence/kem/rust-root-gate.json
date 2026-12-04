@@ -1,0 +1,23 @@
+{
+  "entry_point": "./run.sh kem election",
+  "count": 2,
+  "register_exit": 0,
+  "registration_only_no_casts_or_receipts": true,
+  "synthetic_roster_pin": "e925683f97d23ec353062fd65bf63e9e7dda844720c5dc72d9cdf57c400ddb55be9fbde35e3ac42a2008226b3fd181de",
+  "abort_exit": 0,
+  "abort_response": {
+    "session": "stopped"
+  },
+  "new_cast_attempt_after_abort": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "pqmix-election: session already active or permanently stopped"
+  },
+  "retire_exit": 0,
+  "retire_result": {
+    "retirement": "complete"
+  },
+  "registered_role_files_count_before": 18,
+  "remaining_nonsecret_role_files_count_after": 6,
+  "receipts_seen": 0
+}

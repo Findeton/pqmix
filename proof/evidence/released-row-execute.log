@@ -1,0 +1,3 @@
+2026-12-04T10:36:55.537901Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 93.616959ms
+execution_only=true segments=28 user_cycles=5759068 elapsed_seconds=0.143
+{"command": ["host-target/release/pqmix-proof", "execute", "pqmix-guest.bin", "../relation-work/sample-row.witness", "../relation-work/sample-row.journal"], "darwin_per_process_lifetime_peak_bytes": [3604792], "exit": 0, "limit_mib": 7168, "rss_samples": 1, "sampled_darwin_tree_phys_footprint_bytes": 3604792, "sampled_process_tree_peak_rss_bytes": 3653632, "sampling_errors": [], "sleep_between_samples_seconds": 0.2, "stopped_for_memory": false, "wait4_maxrss_bytes": 50692096, "wait4_system_seconds": 0.017, "wait4_user_seconds": 0.195, "wall_seconds": 0.185}

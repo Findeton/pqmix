@@ -1,0 +1,69 @@
+{
+  "image_id": "7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3",
+  "mode": "local real zkVM execute only, no STARK proof",
+  "cases": [
+    {
+      "name": "invalid_synthetic_choice",
+      "description": "In the public-seed cast, the explicit label byte at zero-based offset 9629 was changed to 0. Allowed labels are 1, 2 and 3.",
+      "command": [
+        "host-target/release/pqmix-proof",
+        "execute",
+        "pqmix-guest.bin",
+        "public-invalid-choice.witness",
+        "public-a.journal"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "\nthread '<unnamed>' (1) panicked at <redacted>:0:0:\ninvalid relation witness: \"noncanonical vote\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nError: Guest panicked: invalid relation witness: \"noncanonical vote\"\n",
+      "expected_journal_bytes": 173,
+      "expected_journal_sha384": "685249fc308a23d3f1bd366da203ddb46f9f7c9a4a55e3a9f0d6a63f003886832c2137ba918d8d0a02b119e935386806",
+      "witness_bytes": 9983,
+      "witness_sha384": "ade6fa77158ea6f5ffece02bd748e452cd8a06840cd5598f65ec7b37a1269a4008b5309f84818a063fa8ff67b7396630",
+      "guest_and_expected_journal_equal": null,
+      "receipt_requested": false,
+      "receipt_produced": false
+    },
+    {
+      "name": "incomplete_synthetic_row",
+      "description": "The final byte was omitted from the public-seed 100,000-position row witness.",
+      "command": [
+        "host-target/release/pqmix-proof",
+        "execute",
+        "pqmix-guest.bin",
+        "public-truncated-row.witness",
+        "public-fixed-row.journal"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "\nthread '<unnamed>' (1) panicked at <redacted>:0:0:\ninvalid relation witness: \"truncated witness\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nError: Guest panicked: invalid relation witness: \"truncated witness\"\n",
+      "expected_journal_bytes": 290,
+      "expected_journal_sha384": "f5a1b2097509a0fecf3b06ab151b67f58c2b55f203c9674f3d8f804c640797fabf567f19f387a7de019cefb3ea87af56",
+      "witness_bytes": 12289,
+      "witness_sha384": "2908524991224657150b94824465e4852061be45012b7d479c01cdb9a17cce626aac33adb46eee81c1fba72b1e018e09",
+      "guest_and_expected_journal_equal": null,
+      "receipt_requested": false,
+      "receipt_produced": false
+    },
+    {
+      "name": "measured_large_row_exact_journal",
+      "description": "Original fresh 100,000-position first-stage benchmark row, independent expected journal supplied to the released host.",
+      "command": [
+        "host-target/release/pqmix-proof",
+        "execute",
+        "pqmix-guest.bin",
+        "../relation-work/sample-row.witness",
+        "../relation-work/sample-row.journal"
+      ],
+      "exit": 0,
+      "stdout": "2026-12-04T10:54:25.320501Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 266.127916ms\nexecution_only=true segments=28 user_cycles=5759068 elapsed_seconds=0.309\n",
+      "stderr": "",
+      "expected_journal_bytes": 290,
+      "expected_journal_sha384": "55707fbc6c92f03df7678c3ac3c0e67ea5d8d3dc6496c569a3d92edb5d26277114c11c1a581a60ad333b9f2efe0df9e6",
+      "witness_bytes": 12290,
+      "witness_sha384": "3742db3e46f343e37c5a56368e77d74b481f3a2985a0c6ab6243baaa7d693e7b0a21ebf677c19f2e970bb4323b47b719",
+      "guest_and_expected_journal_equal": true,
+      "receipt_requested": false,
+      "receipt_produced": false
+    }
+  ]
+}

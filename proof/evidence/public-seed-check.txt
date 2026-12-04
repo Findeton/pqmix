@@ -1,0 +1,67 @@
+$ shasum -a 256 public-example.seed
+exit=0
+stdout:
+630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd  public-example.seed
+stderr:
+(empty)
+
+$ ../relation-work/target/release/pqmix-fixture cast public-a.witness public-a.journal public-example.seed
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ ../relation-work/target/release/pqmix-fixture cast public-b.witness public-b.journal public-example.seed
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ cmp public-a.witness public-b.witness
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ cmp public-a.journal public-b.journal
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ shasum -a 384 public-a.witness public-a.journal
+exit=0
+stdout:
+8493e99ca5cc7837471f00008194d5be084dcf3dbc03dc155565731797a8f4d2fc64e0254f3a6ddf6cd40255aeeed4a4  public-a.witness
+685249fc308a23d3f1bd366da203ddb46f9f7c9a4a55e3a9f0d6a63f003886832c2137ba918d8d0a02b119e935386806  public-a.journal
+stderr:
+(empty)
+
+Independent 100,000-row reference fixture with the same published public seed. It is separate from the fresh measured private witness.
+$ shasum -a 384 public-fixed-row.witness public-fixed-row.journal
+exit=0
+stdout:
+34ff63b1c5f9413e621e5ab04d39c215816ee9e824860d4265f9df224ed2e2039d9bf4544d83aeab6847669f8bda797e  public-fixed-row.witness
+f5a1b2097509a0fecf3b06ab151b67f58c2b55f203c9674f3d8f804c640797fabf567f19f387a7de019cefb3ea87af56  public-fixed-row.journal
+stderr:
+(empty)
+
+$ host-target/release/pqmix-proof execute pqmix-guest.bin public-a.witness public-a.journal
+exit=0
+stdout:
+2026-12-04T10:50:59.833376Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 504.821542ms
+execution_only=true segments=150 user_cycles=31838788 elapsed_seconds=0.761
+stderr:
+(empty)
+
+$ host-target/release/pqmix-proof execute pqmix-guest.bin public-fixed-row.witness public-fixed-row.journal
+exit=0
+stdout:
+2026-12-04T10:50:59.998365Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 83.750709ms
+execution_only=true segments=28 user_cycles=5759070 elapsed_seconds=0.126
+stderr:
+(empty)

@@ -1,0 +1,173 @@
+{
+  "scope": "Two fresh generations with Rust programs of the three public-seed synthetic elections per run. No receipts requested. Both programs used the release guest. These measurements do not report public receipt lengths.",
+  "working_directory": "isolated study directory; commands use relative paths",
+  "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "sources": {
+    "proof/diagnostics/Cargo.toml": {
+      "bytes": 286,
+      "sha256": "be8e5759a22b5d1abe2c165525e39fbc5e48b966a2ed54e9c14de01c41409185"
+    },
+    "proof/diagnostics/Cargo.lock": {
+      "bytes": 7732,
+      "sha256": "abdb82488d52623e01ab71354830a165862fdf252fa81011aeab875380b6ce41"
+    },
+    "proof/diagnostics/src/main.rs": {
+      "bytes": 9893,
+      "sha256": "aa37e96f43d5a61e3bb608865d16d5084614f00a2b052498b26964a9cf38f8eb"
+    },
+    "proof/host/Cargo.toml": {
+      "bytes": 422,
+      "sha256": "894fce0ade81452f88262f5ce2cb3ecf930b417de30f3ad54e7bcfbcb0834c73"
+    },
+    "proof/host/Cargo.lock": {
+      "bytes": 69256,
+      "sha256": "d0c8c57a1a82d7c1e276ef0322fb28a2d6272c5a2e9f7d798ca6063efb5a850d"
+    },
+    "proof/host/examples/trace_session.rs": {
+      "bytes": 2488,
+      "sha256": "1313b96edbd07cf05a118647ef2ceda3c0921475fe559541440a8c506de455a3"
+    },
+    "proof/relation/Cargo.toml": {
+      "bytes": 619,
+      "sha256": "469ba70eb2bd20d2ecf5e917a8f3b8a58c677e4cab940c228660c4a03dc230a1"
+    },
+    "proof/relation/Cargo.lock": {
+      "bytes": 9223,
+      "sha256": "d14fa5b62c5ba81ec70826f945e141b02137d6497520fe1e9ad408df0158b57c"
+    },
+    "proof/relation/src/lib.rs": {
+      "bytes": 7944,
+      "sha256": "70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045"
+    },
+    "proof/relation/src/envelope.rs": {
+      "bytes": 5192,
+      "sha256": "39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2"
+    },
+    "proof/relation/src/bin/fixture.rs": {
+      "bytes": 22854,
+      "sha256": "4698eabf7a85c1e913c7ded2ee8685a413731bfa84621159e6f27686c7d43dc8"
+    },
+    "proof/relation/src/bin/phased/mod.rs": {
+      "bytes": 19545,
+      "sha256": "fa2e2f8a9a5f4c8b39310be56351dfb86b785d9c194fb136b7c48666e9a7e49d"
+    },
+    "proof/guest/Cargo.lock": {
+      "bytes": 45382,
+      "sha256": "220a1a3c4473a045fec5720e3e12d32cd3f5ea4ade35b4c9f48c3a38aed386fa"
+    },
+    "proof/image-id.hex": {
+      "bytes": 65,
+      "sha256": "b88d9b949309017a98936b8f76ac2b3062a2ac83856e1a9e865853a94d5d2cc0"
+    }
+  },
+  "captured_programs": {
+    "driver": {
+      "built_program": "proof-work/host-target/release/pqmix-trace-study",
+      "captured_as": "trace-final-immutable/driver",
+      "bytes": 740912,
+      "sha256": "785fce51e21078ed95aa4c3c3537ae5950cb27a22c901363d1c2d226b4dbb64e"
+    },
+    "fixture": {
+      "built_program": "proof-work/host-target/release/pqmix-fixture",
+      "captured_as": "trace-final-immutable/fixture",
+      "bytes": 724096,
+      "sha256": "3069267d5f2d86368221d44f99dc998cb852c65091fbdef9277d6eb115884e90"
+    },
+    "executor": {
+      "built_program": "proof-work/host-target/release/examples/trace_session",
+      "captured_as": "trace-final-immutable/executor",
+      "bytes": 2968992,
+      "sha256": "307820c93e41b77b70640b4ff8564d81ce11f4fe7906ed5d6cfc0ff402407d2e"
+    },
+    "r0vm": {
+      "built_program": "proof-work/tools/r0vm",
+      "captured_as": "trace-final-immutable/r0vm",
+      "bytes": 70415152,
+      "sha256": "52651dc0fd0afbe6cf91bf6bf67f7da63c56a1d5f3fdcdda617f9c75e3eae5fd"
+    },
+    "guest": {
+      "built_program": "proof-work/pqmix-guest.bin",
+      "captured_as": "trace-final-immutable/guest",
+      "bytes": 293152,
+      "sha256": "40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad"
+    }
+  },
+  "base_git_revision": "00606845db72bbd56e101cf9a6952f37eef5efc7025886887f39f33deece42c2",
+  "image_id": "7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3",
+  "runs": [
+    {
+      "argv": [
+        "nice",
+        "-n",
+        "15",
+        "trace-final-immutable/driver",
+        "--fixture",
+        "trace-final-immutable/fixture",
+        "--executor",
+        "trace-final-immutable/executor",
+        "--r0vm",
+        "trace-final-immutable/r0vm",
+        "--guest",
+        "trace-final-immutable/guest",
+        "--out",
+        "trace-final-immutable/a.csv"
+      ],
+      "started_utc": "2026-12-04T11:20:16.386930+00:00",
+      "finished_utc": "2026-12-04T11:21:05.223271+00:00",
+      "exit": 0,
+      "stdout": "144 public synthetic executions matched their journals",
+      "stderr": "",
+      "csv": {
+        "bytes": 89350,
+        "sha256": "fcf82d335ba136bd6d7a86dfb0c481d6aaffa9ff82b73d7049f96c56a77a2f82"
+      }
+    },
+    {
+      "argv": [
+        "nice",
+        "-n",
+        "15",
+        "trace-final-immutable/driver",
+        "--fixture",
+        "trace-final-immutable/fixture",
+        "--executor",
+        "trace-final-immutable/executor",
+        "--r0vm",
+        "trace-final-immutable/r0vm",
+        "--guest",
+        "trace-final-immutable/guest",
+        "--out",
+        "trace-final-immutable/b.csv"
+      ],
+      "started_utc": "2026-12-04T11:21:05.226698+00:00",
+      "finished_utc": "2026-12-04T11:21:39.895126+00:00",
+      "exit": 0,
+      "stdout": "144 public synthetic executions matched their journals",
+      "stderr": "",
+      "csv": {
+        "bytes": 89350,
+        "sha256": "fcf82d335ba136bd6d7a86dfb0c481d6aaffa9ff82b73d7049f96c56a77a2f82"
+      }
+    }
+  ],
+  "byte_comparisons": [
+    {
+      "argv": [
+        "cmp",
+        "trace-final-immutable/a.csv",
+        "trace-final-immutable/b.csv"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "cmp",
+        "trace-final-immutable/b.csv",
+        "checkout/evidence/kem/trace-study.csv"
+      ],
+      "exit": 0
+    }
+  ],
+  "distinct_journal_digests": 144
+}

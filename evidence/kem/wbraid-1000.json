@@ -1,0 +1,68 @@
+{
+  "run_date_utc": "2026-12-04",
+  "source": {
+    "step_ovcs_commit": "994602d4742a051f7d3ed5f3c2b887c8da5ed9fb",
+    "wbraid_tree": "a022c89faa8cb646d59cd1a3e3195327e6440245",
+    "upstream_fixture": "crates/braid/src/native/test/protocol_test_memory.rs",
+    "context": "RistrettoCtx",
+    "committee": 3,
+    "threshold": 3,
+    "synthetic_ballot_width": 1,
+    "stages": 3,
+    "fixture": "positive-path signed in-memory board, fixed committee; excludes network transport",
+    "rust": "1.96.0 release"
+  },
+  "command": [
+    "measured-wbraid-board",
+    "1000",
+    "1"
+  ],
+  "RAYON_NUM_THREADS": 1,
+  "records": [
+    {
+      "case": "board-N1000-W1-T1-r1",
+      "engine": "wbraid-board",
+      "N": 1000,
+      "rep": 1,
+      "start_utc": "2026-12-04T00:48:41.010957+00:00",
+      "threads": 1,
+      "wall_s": 2.457346500013955,
+      "max_rss_bytes": 17924096,
+      "user_s": 2.330339,
+      "system_s": 0.025509999999999998,
+      "major_faults": 0,
+      "width": 1,
+      "stdout": "validated=pass count=1000 width=1 trustees=3 quorum=3"
+    },
+    {
+      "case": "board-N1000-W1-T1-r2",
+      "engine": "wbraid-board",
+      "N": 1000,
+      "rep": 2,
+      "start_utc": "2026-12-04T00:48:48.013328+00:00",
+      "threads": 1,
+      "wall_s": 3.069204124971293,
+      "max_rss_bytes": 16662528,
+      "user_s": 2.380886,
+      "system_s": 0.047321999999999996,
+      "major_faults": 0,
+      "width": 1,
+      "stdout": "validated=pass count=1000 width=1 trustees=3 quorum=3"
+    },
+    {
+      "case": "board-N1000-W1-T1-r3",
+      "engine": "wbraid-board",
+      "N": 1000,
+      "rep": 3,
+      "start_utc": "2026-12-04T00:48:56.057907+00:00",
+      "threads": 1,
+      "wall_s": 2.6315030409605242,
+      "max_rss_bytes": 18137088,
+      "user_s": 2.332758,
+      "system_s": 0.040817,
+      "major_faults": 0,
+      "width": 1,
+      "stdout": "validated=pass count=1000 width=1 trustees=3 quorum=3"
+    }
+  ]
+}

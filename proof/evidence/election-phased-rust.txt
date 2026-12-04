@@ -1,0 +1,149 @@
+Rust election conformance suite
+$ cargo +1.96.0 fmt --check --manifest-path <REPO>/proof/election/Cargo.toml
+exit=0
+$ cargo +1.96.0 test --offline --locked --release --manifest-path <REPO>/proof/election/Cargo.toml
+exit=0
+    Finished `release` profile [optimized] target(s) in 0.25s
+     Running unittests src/main.rs (rust-target/release/deps/pqmix_election-ac7e6009b0332beb)
+
+running 8 tests
+test tests::strict_receipt_ack_does_not_accept_extra_bytes_or_nonzero_exit ... ok
+test tests::wrong_trustee_pair_and_no_verified_final_phase_stop_before_secret_access ... ok
+test tests::explicit_stop_at_idle_prefix_retires_keys_and_preserves_public_history ... ok
+test tests::atomic_publication_refuses_overwrite_and_private_scratch_can_be_discarded ... ok
+test tests::external_slots_and_self_pin_mode_are_separate ... ok
+test tests::crash_marker_blocks_reentry_and_custodian_cleanup_refuses_wrong_role ... ok
+test tests::consumed_root_precedes_snapshot_and_no_private_operation_after_rejection ... ok
+test tests::failed_admission_consistently_retires_all_known_roles_and_blocks_reformation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+
+Actual all-Rust command-line conformance checks; 2026-12-04T11:31:22Z
+Angle-bracket names represent the recorded absolute trusted executables/directories. Models: fresh synthetic OS randomness, fixed external slots in synthetic-self-pinned mode. No fake receipt or successful proof/tally was used in these rejection tests.
+
+$ <ELECTION> register <PRIVATE-RUN>/state <PRIVATE-RUN>/roles --count 2 --fixture <FIXTURE>
+exit=0
+stdout:
+{"authority":"synthetic-self-pinned","casts":null,"chain":null,"count":2,"quorum":null,"roots":[null,null,null,null],"roster":"9373e6758b6dd8a3c897a177e6cb92356c92577b896d0d8160e88a06ce2889c171511324ac75e456e2d5cfe9e81bd924","slots":"c3b82217744cea07e860c8951840efd592695fc2a6b2dd2bc2f088f3d8f1e6954e5b4aac9ccc2483f5eb96b5da2c292b","stages":[null,null,null],"terminal_root":null}
+stderr:
+(empty)
+
+$ <ELECTION> inspect <PRIVATE-RUN>/state/registered --count 2
+exit=0
+stdout:
+{"authority":"synthetic-self-pinned","casts":null,"chain":null,"count":2,"quorum":null,"roots":[null,null,null,null],"roster":"9373e6758b6dd8a3c897a177e6cb92356c92577b896d0d8160e88a06ce2889c171511324ac75e456e2d5cfe9e81bd924","slots":"c3b82217744cea07e860c8951840efd592695fc2a6b2dd2bc2f088f3d8f1e6954e5b4aac9ccc2483f5eb96b5da2c292b","stages":[null,null,null],"terminal_root":null}
+stderr:
+(empty)
+
+$ <ELECTION> adopt-registration <PRIVATE-RUN>/keyless <PRIVATE-RUN>/state/registered --pins <PRIVATE-RUN>/authority/registration.json
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: external authenticated pins required
+
+$ <ELECTION> --synthetic-pins adopt-registration <PRIVATE-RUN>/keyless <PRIVATE-RUN>/state/registered --pins <PRIVATE-RUN>/authority/registration.json
+exit=0
+stdout:
+{"count":2,"registration":"accepted"}
+stderr:
+(empty)
+
+$ <ELECTION> --synthetic-pins mix <PRIVATE-RUN>/state --stage 0 --role <PRIVATE-RUN>/roles/mixer-0 --pins <PRIVATE-RUN>/authority/registration.json --prover <HOST> --board <BOARD> --fixture <FIXTURE> --guest <WORK>/proof-work/pqmix-guest.bin
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: missing authenticated phase pin
+
+$ <FIXTURE> protocol-cast <PRIVATE-RUN>/state/registered/public <PRIVATE-RUN>/candidate <PRIVATE-RUN>/synthetic-private-choices
+exit=0
+stdout:
+(empty)
+stderr:
+(empty)
+
+$ <ELECTION> inspect <PRIVATE-RUN>/candidate --count 2 --last-board 0 --board <BOARD>
+exit=0
+stdout:
+{"authority":"synthetic-self-pinned","casts":"f89e8c6360a1cba6ea45845ee5f223dcaf85cd064f4b8e50fa4a08ff0f686fbf1b328d870b11c03e9d27ef1e60c01ce8","chain":null,"count":2,"quorum":null,"roots":["464b9e73d9e8f8ba5af27e4a0c39c0dbc79f43663ae83f1741d53cae4d21636cb69bace4c07bd207bf7f4e509b138604",null,null,null],"roster":"9373e6758b6dd8a3c897a177e6cb92356c92577b896d0d8160e88a06ce2889c171511324ac75e456e2d5cfe9e81bd924","slots":"c3b82217744cea07e860c8951840efd592695fc2a6b2dd2bc2f088f3d8f1e6954e5b4aac9ccc2483f5eb96b5da2c292b","stages":[null,null,null],"terminal_root":null}
+stderr:
+(empty)
+
+$ <ELECTION> --synthetic-pins admit-casts <PRIVATE-RUN>/state <PRIVATE-RUN>/candidate --pins <PRIVATE-RUN>/authority/casts.json --board <BOARD> --prover <HOST>
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: admission failed; session permanently stopped
+
+Observed: no accepted cast or partial release was published, all six known local seed files were gone, and the permanent session marker was present.
+
+$ <ELECTION> --synthetic-pins admit-casts <PRIVATE-RUN>/state <PRIVATE-RUN>/candidate --pins <PRIVATE-RUN>/authority/casts.json --board <BOARD> --prover <HOST>
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: session already active or permanently stopped
+
+$ <ELECTION> retire <PRIVATE-RUN>/state
+exit=0
+stdout:
+{"retirement":"complete"}
+stderr:
+(empty)
+
+$ <ELECTION> --synthetic-pins propose-casts <PRIVATE-RUN>/keyless --pins <PRIVATE-RUN>/authority/registration.json --board <BOARD> --fixture <FIXTURE> --prover <HOST> --guest <PRIVATE-RUN>/invalid-guest
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: casting failed; session permanently stopped
+
+$ <ELECTION> --synthetic-pins adopt-registration <PRIVATE-RUN>/cache-state-missing <PRIVATE-RUN>/state/registered --pins <PRIVATE-RUN>/authority/registration.json
+exit=0
+stdout:
+{"count":2,"registration":"accepted"}
+stderr:
+(empty)
+
+$ <ELECTION> --cache-only --receipt-cache <PRIVATE-RUN>/cache-missing --synthetic-pins propose-casts <PRIVATE-RUN>/cache-state-missing --pins <PRIVATE-RUN>/authority/registration.json --board <BOARD> --fixture <FIXTURE> --prover <HOST>
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: casting failed; session permanently stopped
+
+$ <ELECTION> --synthetic-pins adopt-registration <PRIVATE-RUN>/cache-state-truncated <PRIVATE-RUN>/state/registered --pins <PRIVATE-RUN>/authority/registration.json
+exit=0
+stdout:
+{"count":2,"registration":"accepted"}
+stderr:
+(empty)
+
+$ <ELECTION> --cache-only --receipt-cache <PRIVATE-RUN>/cache-truncated --synthetic-pins propose-casts <PRIVATE-RUN>/cache-state-truncated --pins <PRIVATE-RUN>/authority/registration.json --board <BOARD> --fixture <FIXTURE> --prover <HOST>
+exit=1
+stdout:
+(empty)
+stderr:
+pqmix-election: casting failed; session permanently stopped
+
+Cache-only normal casts rejected both a missing and a one-byte truncated receipt. Neither accepted an election or generated a new proof.
+
+$ <ELECTION> --synthetic-pins adopt-registration <PRIVATE-RUN>/stop-state <PRIVATE-RUN>/state/registered --pins <PRIVATE-RUN>/authority/registration.json
+exit=0
+stdout:
+{"count":2,"registration":"accepted"}
+stderr:
+(empty)
+
+$ <ELECTION> abort <PRIVATE-RUN>/stop-state
+exit=0
+stdout:
+{"session":"stopped"}
+stderr:
+(empty)
+
+Observed: the real Rust host rejected a wrong guest, no receipt or tentative cast proposal was published, and the normal private phase emitted no slot progress or raw trace. Explicit idle stop created a durable terminal marker.
+

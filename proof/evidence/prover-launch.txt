@@ -1,0 +1,7 @@
+The following Rust child process started at 09:51 UTC on 4 December 2026 in the private local proof-work directory. The original resource collector is archived with the run. The command below isolates the actual child, original arguments and required environment.
+
+$ PQMIX_R0VM="$PWD/tools/r0vm" RAYON_NUM_THREADS=2 host-target/release/pqmix-proof prove pqmix-guest.bin ../election-work/coherent-n1/private/cast-0.witness ../election-work/coherent-n1/public/cast-0.journal ../election-work/coherent-n1/receipts/cast-0.receipt
+Captured process output through 11:13 UTC:
+2026-12-04T09:51:08.871785Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 551.052083ms
+
+The live prover had produced this execution line, with no receipt file or final status at that cutoff. The current Rust measurement wrapper can run the same command using `pqmix-tools measure REPORT COMMAND [ARG ...]`.

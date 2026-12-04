@@ -1,0 +1,21 @@
+[package]
+name = "pqmix-kem"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.96.0"
+default-run = "pqmix-kem"
+
+[workspace]
+
+[dependencies]
+hex = "=0.4.3"
+ml-kem = { version = "=0.3.4", default-features = false, features = ["zeroize"] }
+pqmix-relation = { path = "../proof/relation", features = ["host-opening"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"
+tempfile = "=3.27.0"
+
+[dev-dependencies]
+hmac = "=0.12.1"

@@ -1,0 +1,99 @@
+Native Rust KEM transport validation after bounded transport review, 4 December 2026 UTC.
+Hardware: Apple M1 Pro, macOS 26.6.2 arm64.
+Base checkout HEAD, before committing these additional tests: 00606845db72bbd56e101cf9a6952f37eef5efc7025886887f39f33deece42c2
+Rust compile and test inputs are identified by the SHA-256 values below.
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: aarch64-apple-darwin
+release: 1.96.0
+LLVM version: 22.1.2
+cargo 1.96.0 (30a34c682 2026-05-25)
+
+Source and vector files at validation, relative to $REPO:
+805c7133b067ea8fa1bf71eb300453d3af0a2b159dcba3faf93d354f19d4e727  Cargo.toml
+0d9709660caef83cbfb63432d71431912fdefc995094440955000143f353b6dd  Cargo.lock
+afb76cd179ac4c17bc115c5f7d53b9d6e3b2f9cc333cf82e7b5da0c48b830cc8  run.sh
+c9824fdf66848a4d4c1fafdb819c1c029392c1a9f25b56b51fe44fb5240a9521  src/bin/pqmix-kem-cli.rs
+c98fc83f3e563375ea5ad5179c9f7c08c4b20caf4bc3fb46dbe1b09e44c715bb  kem/Cargo.toml
+08d9a8816277a0c4fe65cdf379a15a546c8923f8982cd47b4ee3797f2e5fdb82  kem/Cargo.lock
+469ba70eb2bd20d2ecf5e917a8f3b8a58c677e4cab940c228660c4a03dc230a1  proof/relation/Cargo.toml
+70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045  proof/relation/src/lib.rs
+39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2  proof/relation/src/envelope.rs
+ca82e99605c8da47ad09bdc038fcb81a22d194f264a0a759604e6d6448a7a29a  testdata/terminal-mlkem1024-n1.pqmx
+f548b0cf33225a36548a92903407dea6c3c1baac9746cd48c597d13bfffb0645  testdata/terminal-mlkem1024-n1.root
+80d815fd434d11be5b23ad7306c25c8fd1d5492624366b2ebe63a07eed140ca6  kem/src/bin/pqmix-kem-bench.rs
+a00f2c22d26de27c6c49f0f21caa7f5875adc11c0021831fd39170a6115066c4  kem/src/lib.rs
+214f25f98f4caa13e6937275258105a51a656d032ce92f6308268c5c3e982e26  kem/src/main.rs
+a4b818eb0c17d99cd4a34226202a3996cae13f4e5d63eb4ad49c1b147e42bdd4  kem/src/terminal.rs
+a94fb0161aaaf59ec56ab3b01e891dfd54beda1dcd255fba0ac715e95bb02bfc  kem/src/transport.rs
+0ac33e6f92d3865f64ec23692faa1a4fa2fbca1878626b8500356759951ff2de  kem/tests/public_vector.rs
+144c4e61746ff4285a1a4147dd1db7b71e5f753a12a0ef55470ffbecedaa11ef  kem/tests/terminal.rs
+
+(cd "$BUILD" && CARGO_TARGET_DIR=target cargo +1.96.0 test --release --locked --offline -j 2 --manifest-path "$REPO/kem/Cargo.toml")
+Compiling pqmix-kem v0.1.0 ($REPO/kem)
+    Finished `release` profile [optimized] target(s) in 9.38s
+     Running unittests src/lib.rs (target/release/deps/pqmix_kem-9d1ba066517c19ff)
+
+running 5 tests
+test terminal::tests::canonicality_is_checked_after_opening ... ok
+test transport::tests::rejection_sampling_and_mixer_preflight ... ok
+test transport::tests::changed_row_between_reads_discards_private_work ... ok
+test transport::tests::all_quorums_decap_the_same_real_board ... ok
+test transport::tests::known_fisher_yates_order_is_applied_at_each_mixer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/main.rs (target/release/deps/pqmix_kem-eb4bb11fb98c30ec)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/pqmix-kem-bench.rs (target/release/deps/pqmix_kem_bench-d4c1a0fa95969f31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_vector.rs (target/release/deps/public_vector-eee91b47b607fe58)
+
+running 1 test
+test rust_reconstructs_every_byte_of_the_archived_public_test_ballot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/terminal.rs (target/release/deps/terminal-449860664e9794f3)
+
+running 5 tests
+test terminal_authority_checks_whole_board_before_requesting_openings ... ok
+test golden_file_checks_the_historical_wire_and_pinned_root ... ok
+test terminal_reordered_on_its_second_pass_requests_no_openings ... ok
+test actual_cli_also_reads_the_public_vector ... ok
+test ordinary_cli_secret_free_verifier_and_atomic_publication ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+   Doc-tests pqmix_kem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+(cd "$BUILD" && CARGO_TARGET_DIR=target cargo +1.96.0 clippy --release --locked --offline --all-targets -j 2 --manifest-path "$REPO/kem/Cargo.toml" -- -D warnings)
+Checking pqmix-kem v0.1.0 ($REPO/kem)
+    Finished `release` profile [optimized] target(s) in 2.52s
+
+Real repository entry point. $DEMO_PIN is the producer-issued replay pin in the existing eight-ballot quorum-12 archive.
+./run.sh kem demo -n 8 -kem mlkem1024 -quorum 13
+{"terminal_root":"bc42f804e3fcf3de133a3357b1c9ca36584f0b1552d44fc8ed7392c93dc38d5f361fc8204aa800ea0a79f1e0fc3cd487","ballots":8,"quorum":"13","counts":[3,3,2],"terminal_openings":"verified","cast_proofs_verified":false,"shuffle_proofs_verified":false,"scheme":"mlkem1024","initial_bytes_per_ballot":10044,"working_board_peak_bytes":147552,"cast_s":0.005326375,"mix_s":[0.0018725,0.001553459,0.001382917],"opening_s":0.001899958}
+./run.sh kem verify -in $SCRATCH/entry.pqmx -root $DEMO_PIN
+{"terminal_root":"64c8ebf23f240837ea2a9e86e672045ed9c88b7ea40b38f519749c1058409f475d0058cc9240f4f1c58359a5ebdc1fbe","ballots":8,"quorum":"12","counts":[3,3,2],"terminal_openings":"verified","cast_proofs_verified":false,"shuffle_proofs_verified":false}
+./run.sh kem verify -in testdata/terminal-mlkem1024-n1.pqmx -root $FIXED_VECTOR_PIN
+{"terminal_root":"c00c175449fb46a28c272b5550858b84fce09a4b0a6bd0f5f14e5d94d3f486865beaf83277a2e32f95c338be5a51d116","ballots":1,"quorum":"12","counts":[1,0,0],"terminal_openings":"verified","cast_proofs_verified":false,"shuffle_proofs_verified":false}
+stat reported archive Unix mode: 600
+
+Native measurement command recorded before these review-only test, documentation and benchmark diagnostic edits.
+(cd "$BUILD" && target/release/pqmix-kem-bench target/release/pqmix-kem measure 1000 100000)
+The four rust-{demo,verify}-{1000,100000}.json records include the raw BSD /usr/bin/time -l output. A separate verifier used each producer-issued pin. The full synthetic counts and terminal file sizes matched. No public cast or shuffle receipts were part of those timings.

@@ -1,0 +1,84 @@
+Rust proof-tool entry point on the measured Apple M1 Pro, 4 December 2026, 11:13 UTC.
+Working directory <STUDY>/proof-work. <STUDY> replaces only the absolute path prefix.
+Both positive entries use the frozen image, full private synthetic witness and independently constructed expected public journal. The negative entries use the explicitly public seed documented in guest-input-checks.json. No entry in this transcript generated or verified a STARK receipt. The high-level election command does not publish private profiling output.
+Environment: PQMIX_R0VM="$PWD/tools/r0vm" RAYON_NUM_THREADS=2 for guest runs. CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 for builds.
+
+$ nice -n 12 tools-target/release/pqmix-tools build ../checkout/proof . rust/bin/rustc
+Compiling pqmix-proof v0.1.0 (<STUDY>/checkout/proof/host)
+    Finished `release` profile [optimized] target(s) in 13.84s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+    Finished `release` profile [optimized] target(s) in 0.50s
+image_id=7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+host=<STUDY>/proof-work/host-target/release/pqmix-proof
+guest=<STUDY>/proof-work/pqmix-guest.bin
+exit=0
+
+$ shasum -a 256 pqmix-guest.bin relocated-build/pqmix-guest.bin; tools/r0vm --id --elf pqmix-guest.bin; cmp pqmix-guest.bin relocated-build/pqmix-guest.bin
+40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad  pqmix-guest.bin
+40e8b1e88501c2dec5aa913af9633ea25df5e05f4649886b87a95e0beccce7ad  relocated-build/pqmix-guest.bin
+7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+exit=0
+
+$ nice -n 12 cargo +1.96.0 test --locked --release --offline --jobs 1 --target-dir tools-target --manifest-path ../checkout/proof/tools/Cargo.toml
+Compiling pqmix-tools v0.1.0 (<STUDY>/checkout/proof/tools)
+    Finished `release` profile [optimized] target(s) in 3.65s
+     Running unittests src/main.rs (tools-target/release/deps/pqmix_tools-ce31f4cb8b9f3364)
+
+running 4 tests
+test measure::tests::allocate_until_collector_stops_the_child ... ignored, child process used by the memory guard check
+test measure::tests::process_tree_excludes_unrelated_processes ... ok
+
+running 1 test
+test measure::tests::early_child_exit_preserves_status_and_existing_report ... ok
+test measure::tests::guard_terminates_a_memory_limit_violation ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+exit=0
+
+$ nice -n 12 cargo +1.96.0 test --locked --release --offline --jobs 1 --target-dir host-target --manifest-path ../checkout/proof/host/Cargo.toml
+Compiling pqmix-proof v0.1.0 (<STUDY>/checkout/proof/host)
+    Finished `release` profile [optimized] target(s) in 8.80s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/main.rs (host-target/release/deps/pqmix_proof-dae1377fca70f062)
+
+running 2 tests
+test tests::genuine_receipt_rejects_wrong_trusted_image ... ignored, requires the genuine receipt and independent journal from a synthetic proving run
+test tests::rejects_unsupported_receipt_types_before_verification ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ nice -n 12 tools-target/release/pqmix-tools measure rust-final-row-execute.json host-target/release/pqmix-proof execute pqmix-guest.bin ../relation-work/sample-row.witness ../relation-work/sample-row.journal
+2026-12-04T11:13:07.423427Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 142.319ms
+execution_only=true segments=28 user_cycles=5759068 elapsed_seconds=0.204
+{"command":["host-target/release/pqmix-proof","execute","pqmix-guest.bin","../relation-work/sample-row.witness","../relation-work/sample-row.journal"],"darwin_per_process_lifetime_peak_bytes":[3440928],"exit":0,"limit_mib":7168,"rss_samples":2,"sampled_darwin_tree_phys_footprint_bytes":3440928,"sampled_process_tree_peak_rss_bytes":57524224,"sampling_errors":[],"sleep_between_samples_seconds":0.2,"stopped_for_memory":false,"wait4_maxrss_bytes":50708480,"wait4_system_seconds":0.03,"wait4_user_seconds":0.162,"wall_seconds":0.257}
+exit=0
+
+$ nice -n 12 tools-target/release/pqmix-tools measure rust-final-cast-execute.json host-target/release/pqmix-proof execute pqmix-guest.bin ../election-work/coherent-n1/private/cast-0.witness ../election-work/coherent-n1/public/cast-0.journal
+2026-12-04T11:13:08.132166Z  INFO risc0_zkvm::host::server::exec::executor: execution time: 584.603334ms
+execution_only=true segments=150 user_cycles=31871078 elapsed_seconds=0.627
+{"command":["host-target/release/pqmix-proof","execute","pqmix-guest.bin","../election-work/coherent-n1/private/cast-0.witness","../election-work/coherent-n1/public/cast-0.journal"],"darwin_per_process_lifetime_peak_bytes":[43303368,5439824],"exit":0,"limit_mib":7168,"rss_samples":3,"sampled_darwin_tree_phys_footprint_bytes":48743192,"sampled_process_tree_peak_rss_bytes":57966592,"sampling_errors":[],"sleep_between_samples_seconds":0.2,"stopped_for_memory":false,"wait4_maxrss_bytes":51265536,"wait4_system_seconds":0.039,"wait4_user_seconds":0.661,"wall_seconds":0.665}
+exit=0
+
+$ nice -n 12 tools-target/release/pqmix-tools measure rust-final-invalid-cast.json host-target/release/pqmix-proof execute pqmix-guest.bin public-invalid-choice.witness public-a.journal
+thread '<unnamed>' (1) panicked at <redacted>:0:0:
+invalid relation witness: "noncanonical vote"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Error: Guest panicked: invalid relation witness: "noncanonical vote"
+{"command":["host-target/release/pqmix-proof","execute","pqmix-guest.bin","public-invalid-choice.witness","public-a.journal"],"darwin_per_process_lifetime_peak_bytes":[3375392],"exit":1,"limit_mib":7168,"rss_samples":1,"sampled_darwin_tree_phys_footprint_bytes":3375392,"sampled_process_tree_peak_rss_bytes":491520,"sampling_errors":[],"sleep_between_samples_seconds":0.2,"stopped_for_memory":false,"wait4_maxrss_bytes":50200576,"wait4_system_seconds":0.016,"wait4_user_seconds":0.084,"wall_seconds":0.129}
+exit=1
+
+$ nice -n 12 tools-target/release/pqmix-tools measure rust-final-invalid-row.json host-target/release/pqmix-proof execute pqmix-guest.bin public-truncated-row.witness public-fixed-row.journal
+thread '<unnamed>' (1) panicked at <redacted>:0:0:
+invalid relation witness: "truncated witness"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Error: Guest panicked: invalid relation witness: "truncated witness"
+{"command":["host-target/release/pqmix-proof","execute","pqmix-guest.bin","public-truncated-row.witness","public-fixed-row.journal"],"darwin_per_process_lifetime_peak_bytes":[4374816],"exit":1,"limit_mib":7168,"rss_samples":1,"sampled_darwin_tree_phys_footprint_bytes":4374816,"sampled_process_tree_peak_rss_bytes":4194304,"sampling_errors":[],"sleep_between_samples_seconds":0.2,"stopped_for_memory":false,"wait4_maxrss_bytes":50446336,"wait4_system_seconds":0.022,"wait4_user_seconds":0.149,"wall_seconds":0.267}
+exit=1
+
+SHA-256 of lockfiles used
+342acfb39bafab02557d492229decf2f766644e61d6d46f670c77c91807aecac  proof/tools/Cargo.lock
+d0c8c57a1a82d7c1e276ef0322fb28a2d6272c5a2e9f7d798ca6063efb5a850d  proof/host/Cargo.lock
+220a1a3c4473a045fec5720e3e12d32cd3f5ea4ade35b4c9f48c3a38aed386fa  proof/guest/Cargo.lock

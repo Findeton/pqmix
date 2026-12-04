@@ -1,0 +1,48 @@
+{
+  "RAYON_NUM_THREADS": 2,
+  "r0vm": "3.1.0",
+  "segment_limit_po2": 18,
+  "guest_image_id": "7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3",
+  "records": {
+    "cast": {
+      "command": [
+        "$HOST",
+        "execute",
+        "$GUEST",
+        "private/cast-0.witness",
+        "public/cast-0.journal"
+      ],
+      "exit": 0,
+      "limit_mib": 7168,
+      "rss_samples": 3,
+      "sampled_process_tree_peak_rss_bytes": 58097664,
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 51265536,
+      "wait4_system_seconds": 0.042,
+      "wait4_user_seconds": 0.788,
+      "wall_seconds": 0.695,
+      "execute_stdout": "execution_only=true segments=150 user_cycles=31871078 elapsed_seconds=0.557"
+    },
+    "row": {
+      "command": [
+        "$HOST",
+        "execute",
+        "$GUEST",
+        "sample-row.witness",
+        "sample-row.journal"
+      ],
+      "exit": 0,
+      "limit_mib": 7168,
+      "rss_samples": 2,
+      "sampled_process_tree_peak_rss_bytes": 57065472,
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 50888704,
+      "wait4_system_seconds": 0.042,
+      "wait4_user_seconds": 0.206,
+      "wall_seconds": 0.505,
+      "execute_stdout": "execution_only=true segments=28 user_cycles=5759068 elapsed_seconds=0.336"
+    }
+  }
+}

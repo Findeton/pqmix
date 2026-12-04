@@ -1,0 +1,147 @@
+{
+  "profile_provenance": "Original resource observations retained verbatim. This earlier harness hashed its own pathname only at report time. During the initial 100,000-ballot run a Cargo test build replaced that pathname, so its fixture_generator_binary_sha256 identifies the replacement, not a verified launched executable. The measured scanner and meter identities were checked and stayed unchanged. The production evidence filenames now point to repeats with privately frozen tools checked at both ends.",
+  "trials": [
+    {
+      "original_report_sha256": "330c62bc381d25ba2366e7a3742b94c36070e028ca0ae1814b5a1c6f47d20893",
+      "initial_report": {
+        "argv_hash_encoding": "UTF-8 compact JSON array before public path substitution",
+        "count": 1000,
+        "executed_argv_sha256": "9fbe2af86454aa6b7576a51fbe6985f176d3f4ff94c4191e29c7ca60ebea4553",
+        "external_pins_supplied": false,
+        "file_cache": "unflushed after generation",
+        "fixture_ciphertext_bytes": 30312000,
+        "fixture_generation_seconds_excluded": 1.46095475,
+        "fixture_generator_binary_sha256": "a7d02ae86b828fe7e55b87645f8963b490749085beafe6d1a28cbb58fbef27d8",
+        "fixture_retained": false,
+        "fixture_total_bytes": 30353584,
+        "host_context_operator_reported": "An independent local STARK proof was running on the same Mac. The fixture producer and inherited observer used nice 15.",
+        "meter_binary_sha256": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+        "observed_candidate_pins": {
+          "casts": "586cd002719747e2673dce45519e763da822579db65c3a98ecd8706e7a8d92da141e889865eba9c47b9721c1312a65c5",
+          "chain": "2361cccf6d293e08a89e673ede81442dcfa9a44e87b5f07275c01ca4bf61b55e1a7a8486332a6fde14af0984cf34d978",
+          "roster": "39863d052c2d62a7a8b87a39c3a5cab1a31aac44ce8002b5930b5cd3d6b21651405cb9583f7a7f089bfb60e858a09589",
+          "stage0": "99372e789d17edac382466eed59c316b5ccae18965122d1884c7463761df68c9fa5c18bc2942e026acdbbabfd41b0245",
+          "stage1": "bb247c2b93b079f15305c47ad5ccace910cd89b8c01e3dfa72b2c2cb28aeb68e8e177e3e4291bf2cda796e484c55e804",
+          "stage2": "fde4b0f29722f7e0e4b2ab19540a94d65b7e83feed85b98467a2b32275856a22f97fa39705745103d1767343c9a8b6a7"
+        },
+        "observer_binary_sha256": "7f57ec404d50eeec36a41dba6e2e11522e479f0f1dde05a9b75f1fb0c4f97dc7",
+        "process_measurement": {
+          "darwin_per_process_lifetime_peak_bytes": [
+            1409336
+          ],
+          "exit": 0,
+          "limit_mib": 1024,
+          "rss_samples": 2,
+          "sampled_darwin_tree_phys_footprint_bytes": 1409336,
+          "sampled_process_tree_peak_rss_bytes": 32768,
+          "sampling_errors": [],
+          "sleep_between_samples_seconds": 0.2,
+          "stopped_for_memory": false,
+          "wait4_maxrss_bytes": 2768896,
+          "wait4_system_seconds": 0.01,
+          "wait4_user_seconds": 0.083,
+          "wall_seconds": 0.463
+        },
+        "protocol": "Rust synthetic ML-KEM-1024 four-list structural inspection only",
+        "scan_command_template": [
+          "pqmix-board",
+          "inspect",
+          "$PUBLIC_FIXTURE",
+          "--count",
+          "1000",
+          "--phase",
+          "chain"
+        ],
+        "scan_start_unix_seconds": 1796382805,
+        "seed_derivation": "SHA-384(domain || seed || count_be32 || counter_be64), counter from zero",
+        "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "source_sha256": {
+          "kem/src/terminal.rs": "a4b818eb0c17d99cd4a34226202a3996cae13f4e5d63eb4ad49c1b147e42bdd4",
+          "kem/src/transport.rs": "c6b18a36043356d1dd354c23ee0f01be07970b2fbad06e431babe5cb0f75d3b5",
+          "proof/board/Cargo.lock": "62dd716be475690cdcde19181b1cf525b9f2987204f0a5374f8abc08ea26a793",
+          "proof/board/examples/inspect_profile.rs": "9c897dffa36dfc5d67c36b4ec305c44c75ec4ab5c333684a16be6ad327672c8a",
+          "proof/board/src/board.rs": "9dfb76399429688bf1f72761ab634f556c514a9ee5339416804d625875c9cc9f",
+          "proof/board/src/main.rs": "669ba0a52239ef8be5029b3a6fa2af1e323869c4a1e30db230150a7b50242888",
+          "proof/board/src/verify.rs": "4869fca053e53823d7456564bca60868f01440d1896d693233adf464eededd8c",
+          "proof/relation/src/envelope.rs": "39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2",
+          "proof/relation/src/lib.rs": "70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045"
+        },
+        "swap_after_scan": "total = 22528.00M  used = 21395.94M  free = 1132.06M  (encrypted)",
+        "swap_before_generation": "total = 22528.00M  used = 21334.94M  free = 1193.06M  (encrypted)",
+        "swap_before_scan": "total = 22528.00M  used = 21367.38M  free = 1160.62M  (encrypted)",
+        "verified_receipts": 0
+      }
+    },
+    {
+      "original_report_sha256": "9a9e9fca624ee45381f166cfb04d43bd6c7d3b484713e6587ceb2a21ad23f465",
+      "initial_report": {
+        "argv_hash_encoding": "UTF-8 compact JSON array before public path substitution",
+        "count": 100000,
+        "executed_argv_sha256": "444edb9e3cde0204afe163a26b96c8a1c4eb7911e4d4795aeb321bd3d8c1c102",
+        "external_pins_supplied": false,
+        "file_cache": "unflushed after generation",
+        "fixture_ciphertext_bytes": 3031200000,
+        "fixture_generation_seconds_excluded": 190.7749725,
+        "fixture_generator_binary_sha256": "bbb0a5d9dd2a655db3fd396bc444f4cdb38871596b4e45a34dc7046b07e7a0a3",
+        "fixture_retained": false,
+        "fixture_total_bytes": 3034409584,
+        "host_context_operator_reported": "An independent local STARK proof was running on the same Mac. The fixture producer and inherited observer used nice 15.",
+        "meter_binary_sha256": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+        "observed_candidate_pins": {
+          "casts": "aff0890ddbe7978027416fa0da467985b99b953ddef9daa4c8a4deb73456d024ae0bb0edc43b8a33d45728083d07e085",
+          "chain": "ffa5b5fb42a0ffea7f5d7b6a9b9ee596d35c96465a7d0e6202af25f1a42d9e11859e1888df8e01949babf0cb8a307b48",
+          "roster": "11b3e6b24067c106e43358e2aa4cfc0f3d85a8a336a6a4a11a5b9fa1fecb73e157d96613746a2b3476d5a1920d3f1789",
+          "stage0": "972bffc2277c72e15a12533bab700321f6fab9a2dda6d0a8cf1418f27c925d444664307a0181aa9d30182c40bcffd00c",
+          "stage1": "c8f0acb40f79b5081a9811eb4849bb6c1d252cf61fd0dc60d752cda7a54714c20185e7234bed632a07b5a9dec405ada4",
+          "stage2": "474ed9f9cf72efc834d09675e0a0203e5070802afb47db3bce110857a65eb9f0aea708f32feff4a8c048b57d27ec9926"
+        },
+        "observer_binary_sha256": "7f57ec404d50eeec36a41dba6e2e11522e479f0f1dde05a9b75f1fb0c4f97dc7",
+        "process_measurement": {
+          "darwin_per_process_lifetime_peak_bytes": [
+            38191464
+          ],
+          "exit": 0,
+          "limit_mib": 1024,
+          "rss_samples": 44,
+          "sampled_darwin_tree_phys_footprint_bytes": 38191464,
+          "sampled_process_tree_peak_rss_bytes": 27361280,
+          "sampling_errors": [],
+          "sleep_between_samples_seconds": 0.2,
+          "stopped_for_memory": false,
+          "wait4_maxrss_bytes": 27361280,
+          "wait4_system_seconds": 1.059,
+          "wait4_user_seconds": 7.279,
+          "wall_seconds": 10.783
+        },
+        "protocol": "Rust synthetic ML-KEM-1024 four-list structural inspection only",
+        "scan_command_template": [
+          "pqmix-board",
+          "inspect",
+          "$PUBLIC_FIXTURE",
+          "--count",
+          "100000",
+          "--phase",
+          "chain"
+        ],
+        "scan_start_unix_seconds": 1796383162,
+        "seed_derivation": "SHA-384(domain || seed || count_be32 || counter_be64), counter from zero",
+        "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "source_sha256": {
+          "kem/src/terminal.rs": "a4b818eb0c17d99cd4a34226202a3996cae13f4e5d63eb4ad49c1b147e42bdd4",
+          "kem/src/transport.rs": "c6b18a36043356d1dd354c23ee0f01be07970b2fbad06e431babe5cb0f75d3b5",
+          "proof/board/Cargo.lock": "62dd716be475690cdcde19181b1cf525b9f2987204f0a5374f8abc08ea26a793",
+          "proof/board/examples/inspect_profile.rs": "9c897dffa36dfc5d67c36b4ec305c44c75ec4ab5c333684a16be6ad327672c8a",
+          "proof/board/src/board.rs": "9dfb76399429688bf1f72761ab634f556c514a9ee5339416804d625875c9cc9f",
+          "proof/board/src/main.rs": "669ba0a52239ef8be5029b3a6fa2af1e323869c4a1e30db230150a7b50242888",
+          "proof/board/src/verify.rs": "4869fca053e53823d7456564bca60868f01440d1896d693233adf464eededd8c",
+          "proof/relation/src/envelope.rs": "39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2",
+          "proof/relation/src/lib.rs": "70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045"
+        },
+        "swap_after_scan": "total = 23552.00M  used = 22357.62M  free = 1194.38M  (encrypted)",
+        "swap_before_generation": "total = 22528.00M  used = 21308.50M  free = 1219.50M  (encrypted)",
+        "swap_before_scan": "total = 23552.00M  used = 22235.38M  free = 1316.62M  (encrypted)",
+        "verified_receipts": 0
+      }
+    }
+  ]
+}

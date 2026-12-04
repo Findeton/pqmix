@@ -3,10 +3,6 @@ set -eu
 cd "$(dirname "$0")"
 if [ "${1-}" = kem ]; then
     shift
-    if [ "$#" -eq 0 ]; then
-        set -- demo
-    fi
-    export GOTOOLCHAIN=local GOPROXY=off
-    exec go run . "$@"
+    exec cargo +1.96.0 run --quiet --frozen --release --bin pqmix-kem-cli -- "$@"
 fi
 exec cargo +1.96.0 run --quiet --frozen --release --features research-replay --bin pqmix-v2 -- "$@"

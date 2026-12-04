@@ -1,0 +1,144 @@
+{
+  "board_binary_sha256": "7f57ec404d50eeec36a41dba6e2e11522e479f0f1dde05a9b75f1fb0c4f97dc7",
+  "proof_verifier_sha256": "829b887b58a24a3f53bcf59ccac0a075c838415e9c9d6a16418d1c2a15b84682",
+  "terminal_verifier_sha256": "6e5b93130c8fad7da6279c44ec8fd84b48590b11a2ed4e4124d6db2acfced39c",
+  "unit_tests": {
+    "passed": 13,
+    "ignored_external_fixture_case": 1
+  },
+  "cases": [
+    {
+      "votes": 1,
+      "canonical_candidate_statements_matched": 4,
+      "legacy_comparison_phases": [
+        "chain",
+        "casts",
+        "0",
+        "1",
+        "2"
+      ],
+      "terminal_archive_root": "80e8429f27aacd1390698bfd9bc81ce1b8e75078f1c5957af4a10ff1aebaeef844be32c7a51f2507374860cb0577bd9a",
+      "counts": [
+        1,
+        0,
+        0
+      ],
+      "registered_fixture_pin": "d390039913ea94d2913754401ba8d31aae113f400b19c905544054d078713f27bcd979c7cf363ffcbf99b4093dfc62eb",
+      "chain_fixture_pin": "9160e6f0cc3d1019b74213f85b90d402f0bd2e9e02d2b4a71abf82ca60c3490c6e265fa1054ea36c5b0fa1a986c58e58",
+      "real_terminal_openings_verified": true,
+      "cast_and_row_receipts_verified": 0
+    },
+    {
+      "votes": 2,
+      "canonical_candidate_statements_matched": 8,
+      "legacy_comparison_phases": [
+        "chain",
+        "casts",
+        "0",
+        "1",
+        "2"
+      ],
+      "terminal_archive_root": "9a9491c08eae70a705d44030e40d7c736c2398841498e9d6ea7ae454fe408d20e03e371713c28b67e2b69a5277b260c2",
+      "counts": [
+        1,
+        1,
+        0
+      ],
+      "registered_fixture_pin": "d5c3c403dcb69c569e14ef9f601097c303520ac13cade53f1ef0b4053a81d81edef314d8964736b2050d977740605351",
+      "chain_fixture_pin": "179b0d422a83737acc9cdb424e1f5269250acb7f77acf77fff0d8060e9d8558ac12a9e156ed20638712c3c422ed663f7",
+      "real_terminal_openings_verified": true,
+      "cast_and_row_receipts_verified": 0
+    },
+    {
+      "votes": 3,
+      "canonical_candidate_statements_matched": 12,
+      "legacy_comparison_phases": [
+        "chain",
+        "casts",
+        "0",
+        "1",
+        "2"
+      ],
+      "terminal_archive_root": "a1cfcfd236fd64ec97712b92f2cbdcbfc53cc7163531620c221278e5f74a8eb9e7f5e9cb7592cacf5176baa23f367c60",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "registered_fixture_pin": "a5a07b4497e8bed1c32f93c0f6faf727aad826ed2774f991dc9fa723432d2d7cea1e613266574680d72a27e163ecc851",
+      "chain_fixture_pin": "d79a482eb54f5d66c5f53f86480e291a44bfb530f567e7413a41548c6a56e12a583c6a026b23f551b7df7c375201121e",
+      "real_terminal_openings_verified": true,
+      "cast_and_row_receipts_verified": 0
+    }
+  ],
+  "negative_real_rust_entrypoint": [
+    {
+      "first_receipt": "absent",
+      "exit": 1,
+      "stdout_bytes": 0
+    },
+    {
+      "first_receipt": "malformed",
+      "exit": 1,
+      "stdout_bytes": 0
+    }
+  ],
+  "same_seed_rust_1000_replay": {
+    "candidate_pins_equal": true,
+    "number_of_matching_pins": 6,
+    "second_wait4": {
+      "darwin_per_process_lifetime_peak_bytes": [
+        1392952
+      ],
+      "exit": 0,
+      "limit_mib": 1024,
+      "rss_samples": 1,
+      "sampled_darwin_tree_phys_footprint_bytes": 1392952,
+      "sampled_process_tree_peak_rss_bytes": 1130496,
+      "sampling_errors": [],
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 2768896,
+      "wait4_system_seconds": 0.007,
+      "wait4_user_seconds": 0.072,
+      "wall_seconds": 0.094
+    },
+    "second_local_record_sha256": "760abbc30964bc7677ff717693b15198cb4dbb52c8c393017d42b3c3d9d9ef17"
+  },
+  "scope": "Positive native inspection and terminal openings, and negative receipt input. These checks do not certify a full receipt chain.",
+  "independent_repeat_public_pins": {
+    "1000": {
+      "initial_and_final_six_pins_identical": true,
+      "final_report_sha256": "f19e3fd05c4bccc642b60832a2902a9e20a177867b7444a601385dfb9b9bc6a6"
+    },
+    "100000": {
+      "initial_and_final_six_pins_identical": true,
+      "final_report_sha256": "6939a929856163fe8eea823b9e80a0854dff5c18ba5281f1326cfb0d3ee7e8c2"
+    }
+  },
+  "initial_trial_provenance": "rust-board-initial-trials.json",
+  "rust_toolchain_context": {
+    "build_command_template": [
+      "cargo",
+      "+1.96.0",
+      "build",
+      "--release",
+      "--locked",
+      "-j",
+      "2",
+      "--offline",
+      "--manifest-path",
+      "proof/board/Cargo.toml",
+      "--example",
+      "inspect_profile",
+      "--bin",
+      "pqmix-board"
+    ],
+    "build_working_directory": "outside checkout",
+    "compiler_version": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+    "cargo_version": "cargo 1.96.0 (30a34c682 2026-05-25)",
+    "rustc_sha256": "c5922366bfe3d6d028a65d626f4e629b3adad066995cf0b60c8a4b617bba5ffe",
+    "cargo_sha256": "fec239e6b74df873f54ef52912bfcfcc8d8414bc14a7ae1e0be80460bae72841",
+    "fingerprint_basis": "The builds explicitly selected the 1.96.0 toolchain. Compiler executable digests and verbose versions were collected from the same installed toolchain after the runs. Each final measurement separately verified the three release executable fingerprints at beginning and end."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "archive_bytes": 524000335,
+  "ballots": 100000,
+  "command": [
+    "verify",
+    "-in",
+    "$SCRATCH/terminal.pqmx",
+    "-root",
+    "1a713fbf9da82b8f2c6ee3445f0fe8865d0f5b19222d76580f36273743684a3385fded9f97edd768d35de12c47cb1632"
+  ],
+  "os_time_output": [
+    "        2.62 real         2.35 user         0.11 sys",
+    "             1818624  maximum resident set size",
+    "                   0  average shared memory size",
+    "                   0  average unshared data size",
+    "                   0  average unshared stack size",
+    "                 284  page reclaims",
+    "                   0  page faults",
+    "                   0  swaps",
+    "                   0  block input operations",
+    "                   0  block output operations",
+    "                   0  messages sent",
+    "                   0  messages received",
+    "                   0  signals received",
+    "                   2  voluntary context switches",
+    "                5493  involuntary context switches",
+    "         25775718187  instructions retired",
+    "          7522162557  cycles elapsed",
+    "             1114400  peak memory footprint"
+  ],
+  "output": {
+    "ballots": 100000,
+    "cast_proofs_verified": false,
+    "counts": [
+      33334,
+      33333,
+      33333
+    ],
+    "quorum": "12",
+    "shuffle_proofs_verified": false,
+    "terminal_openings": "verified",
+    "terminal_root": "1a713fbf9da82b8f2c6ee3445f0fe8865d0f5b19222d76580f36273743684a3385fded9f97edd768d35de12c47cb1632"
+  },
+  "rss_bytes": 1818624,
+  "runtime": "Rust release, sequential native transport",
+  "scope": "verify",
+  "system_s": 0.11,
+  "user_s": 2.35,
+  "wall_s": 2.631764708
+}

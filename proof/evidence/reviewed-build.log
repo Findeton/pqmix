@@ -1,0 +1,8 @@
+   Compiling pqmix-proof v0.1.0 (<STUDY>/checkout/proof/host)
+    Finished `release` profile [optimized] target(s) in 28.48s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+    Finished `release` profile [optimized] target(s) in 3.20s
+image_id=7baf495c5cb9e81dcba4266f091f7a4df9b0b1646b39eb59661c978b50585eb3
+host=<STUDY>/proof-work/host-target/release/pqmix-proof
+guest=<STUDY>/proof-work/pqmix-guest.bin
