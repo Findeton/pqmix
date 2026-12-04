@@ -1,5 +1,7 @@
 # ML-KEM mixnet measurements
 
+The new specialized cast and whole-stage proofs have separate measurements, including cryptographic verification. [Specialized results](SPECIALIZED-RESULTS.md)
+
 **Measured.** On an Apple M1 Pro with 16 GiB RAM, the Rust transport encrypted, mixed and opened 100,000 synthetic ballots in **208.815 seconds** at **12.98 MiB peak RSS**. A separate Rust terminal verifier took **2.632 seconds** at **1.73 MiB**. A complete public election additionally requires one cast receipt and three mixer-row receipts per ballot. The measured native cast prover already exceeded the one-second budget before a single receipt was available. [Transport run](evidence/kem/rust-demo-100000.json) · [Terminal verification](evidence/kem/rust-verify-100000.json) · [Proof run](proof/evidence/prover-launch.txt)
 
 ## Rust transport and fixed-board verification

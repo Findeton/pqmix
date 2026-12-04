@@ -1,0 +1,917 @@
+{
+  "schema": "pqmix/specialized/strict-batch-benchmark/v1",
+  "scope": "Full, one-process-per-executable local Rust proving and separate public-only verification of three stage arguments at each synthetic population. These are distinct from cast proof and end-to-end tally verification.",
+  "configuration": {
+    "wire": "PQMB3FS1",
+    "repetitions": 512,
+    "tape_seed_bytes": 64,
+    "view_blinder_bytes": 64,
+    "public_salt_bytes": 48,
+    "commitment_bytes": 48,
+    "node": "Apple M1 Pro, MacBookPro18,3, 17179869184 B RAM, macOS 26.6.2 (25G83)",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "condition": "Single-threaded batch commands ran serially on a shared Mac. A separate long RISC Zero prover was running and cast proving, compilation, or other work may have overlapped. The filesystem cache was not flushed. The measurements include file I/O. Private keys/order and proof blobs are omitted from this report.",
+    "board_pins": "Independent pqmix-board structural observer on the same synthetic files. These pins are reproducible research input and carry no external election authority.",
+    "fixture_choices": "Synthetic test labels are 1+(slot modulo 3). The witness and label pattern are not a voter anonymity experiment."
+  },
+  "runs": [
+    {
+      "count": 1,
+      "start_utc": "2026-12-04T12:39:49Z",
+      "end_utc": "2026-12-04T12:41:08Z",
+      "programs_sha256": {
+        "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6": "f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+        "<WORK>/proof-work/tools-target/release/pqmix-tools": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50"
+      },
+      "contemporaneous_source_sha256": {
+        "proof/specialized/Cargo.toml": "843ddd2d31ef7847d6f1f53e1858122cd1def145121837b92908714b8b62b59b",
+        "proof/specialized/Cargo.lock": "4d458dfade836d8f40e6c5bf2acad5c1306e7fd3e0e4b4dc271e2c67bfca3070",
+        "proof/specialized/build.rs": "64751ffc8c16dfa89a1e71eedee3573fa23a345c8daa1a0c3f1b09f49361babf",
+        "proof/specialized/src/argument.rs": "5cf8522540c1329f19deb75eebd0f814f738249bd36e1328437052e42b47a2f4",
+        "proof/specialized/src/batch.rs": "f0512971ef52e78742628c1f4e72e75d17f7e7a05be53d1413db0d5a3c197cc3",
+        "proof/specialized/src/cast.rs": "27022f8ef92a4a89687722a53c6e6036b74f4ab13ca5024e8242c6342ce12a1f",
+        "proof/specialized/src/circuit.rs": "b4469bc459abd7f17d58ff60eee638673113182c69e0dec6e1f432007b7261f0",
+        "proof/specialized/src/lib.rs": "73e5d82396a2548dfb3c1f7a9aa266ecb3292c851d83a12afa3a1d81d8d192a8",
+        "proof/specialized/src/main.rs": "8a1a8cc4e6d6ea482dac38d6f25e74e83077b317131f8d88efcbf5564a6a39b9",
+        "proof/specialized/src/mlkem.rs": "8e9a0a4f4b42e58a821710f19985fc4f134ab8ad868d8aefe1c2d0bfd4e65953",
+        "proof/specialized/src/symmetric.rs": "29efe966374283f29a1407464f12d98d966eeae8ea9ca3ea5d3abe266ae41659",
+        "proof/specialized/src/bin_helpers/batch.rs": "bfc81ef509f5ee80df528d590867a445807eff589ba9acd4121d166fd2c539d4",
+        "proof/specialized/src/symmetric/aes.rs": "3076bb1ab7a8bc5d0a818de96dc7f085406347585b90fa6f1cf627157e6f242c",
+        "proof/specialized/src/symmetric/keccak.rs": "41e15f5c97882301aca9eee613105093c325e9e81f7b3ec86442857ffb7e40f4",
+        "proof/specialized/src/symmetric/sha2.rs": "170112d445e6e425c6c5372e387f9db8ddff9cc95f5d34ac74751eb44d4bc077",
+        "proof/specialized/src/symmetric/tests.rs": "4182a93e65070a5ecf40b31d425879d0094b9efa64d1bdc42200250b510a06a3",
+        "proof/relation/src/lib.rs": "70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045",
+        "proof/relation/src/envelope.rs": "39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2"
+      },
+      "public_input_sha256": {
+        "session.bin": "1c88316d985007c0b9af94b2216e96bc3b43c7ddaa5de275b8626b6474cab61f",
+        "keys.bin": "e19e34c1fbd7502625364db5720fd86dc18e82d038df317a0fb5e0f7cdd944d6",
+        "tag-commitments.bin": "15cb7b580f3a44b24969f8be7f40afee776a2e4f039bf2cbb527af109321453a",
+        "board-0.bin": "55021b188bdf971e362352cc575d08b789c226a03d2948ddf1cbe31d04546ed8",
+        "board-1.bin": "d257f93c434f3a58146dc1b2b071f25c46fd6c439af5960157ff81e6bd9640ed",
+        "board-2.bin": "710635a8a22050c0c439dccf1d040ad1a7fd0c1e5e200bd0f831dd6aed522d23",
+        "board-3.bin": "550852805b5da1027bcc69ff2a5f5bf62a465109a68165e547dbc9f62889635d"
+      },
+      "public_pins": {
+        "casts": "84c725f83670c965079aa37849c0d3c0ee149e08f950389c03d3a67c0ed7d11c2ad3d159b5b7f9372f1d70920d86c03d",
+        "chain": "1a62f358334b30ed867aa594a1742efed1e7bfd23fcafa819672dcd8eacfa32233faa433e215ed21bf3d6e3a2ad982b9",
+        "roster": "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+        "stage0": "60549c57aa307a35d339061942b2bc011deee7d1306d65da70a6c3ad9fc62b9e70cf11f509af6f209b9763dd4f35635a",
+        "stage1": "474181f301b514fbdc7be1be32377cfc14f5bf86a535acdcbb750c4aa75db3982dd46edd333de4075055cfa736c3a7e3",
+        "stage2": "b58a83f851b25b244c5adbdcef614d66b0f9d310f872c9b51429f84c20bd9c504f20792d366e3877c50a5442d61df6a3"
+      },
+      "stages": [
+        {
+          "stage": 0,
+          "started_utc": "2026-12-04T12:39:49Z",
+          "done_utc": "2026-12-04T12:40:22Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 9329346,
+              "inputs": 512,
+              "nots": 916157,
+              "xors": 44126065
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 597316362,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "4655cf764ff7a83011bdeda17c4f2d811749a7c1a80f4de5e277370a450b6a8f455d16408c19ff73995c2dd17442fd33",
+            "switches": 0
+          },
+          "proof_file_bytes": 597316362,
+          "proof_sha256": "bbfe5b098fdf3a39833235320e090b9ac9ad44f2481bdd337f216917ba68e576",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 9329346,
+              "inputs": 512,
+              "nots": 916157,
+              "xors": 44126065
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 597316362,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "4655cf764ff7a83011bdeda17c4f2d811749a7c1a80f4de5e277370a450b6a8f455d16408c19ff73995c2dd17442fd33",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 9329346,
+              "inputs": 512,
+              "nots": 916157,
+              "xors": 44126065
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 597316362,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "4655cf764ff7a83011bdeda17c4f2d811749a7c1a80f4de5e277370a450b6a8f455d16408c19ff73995c2dd17442fd33",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "0",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "60549c57aa307a35d339061942b2bc011deee7d1306d65da70a6c3ad9fc62b9e70cf11f509af6f209b9763dd4f35635a",
+              "<WORK>/board-work/batch-strict-n1/synthetic/private",
+              "<WORK>/board-work/batch-strict-n1/final/stage-0.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              6930792
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 89,
+            "sampled_darwin_tree_phys_footprint_bytes": 6930792,
+            "sampled_process_tree_peak_rss_bytes": 7634944,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7634944,
+            "wait4_system_seconds": 0.449,
+            "wait4_user_seconds": 17.441,
+            "wall_seconds": 20.748
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "0",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "60549c57aa307a35d339061942b2bc011deee7d1306d65da70a6c3ad9fc62b9e70cf11f509af6f209b9763dd4f35635a",
+              "<WORK>/board-work/batch-strict-n1/final/stage-0.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              6570344
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 41,
+            "sampled_darwin_tree_phys_footprint_bytes": 6570344,
+            "sampled_process_tree_peak_rss_bytes": 7372800,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7487488,
+            "wait4_system_seconds": 0.228,
+            "wait4_user_seconds": 8.281,
+            "wall_seconds": 9.792
+          }
+        },
+        {
+          "stage": 1,
+          "started_utc": "2026-12-04T12:40:22Z",
+          "done_utc": "2026-12-04T12:40:48Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 7532298,
+              "inputs": 512,
+              "nots": 742584,
+              "xors": 35622075
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 482305290,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "fe115acb3d29364fdb1151591dac6902aab72fc3afe084739ad9adacac29d25c7ce7adfe03ddb9da4347ed2a8bf68c58",
+            "switches": 0
+          },
+          "proof_file_bytes": 482305290,
+          "proof_sha256": "e496b6b4fad1bc8172810d15afabdf15ff1fa49750068d74138e913cad1183d8",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 7532298,
+              "inputs": 512,
+              "nots": 742584,
+              "xors": 35622075
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 482305290,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "fe115acb3d29364fdb1151591dac6902aab72fc3afe084739ad9adacac29d25c7ce7adfe03ddb9da4347ed2a8bf68c58",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 7532298,
+              "inputs": 512,
+              "nots": 742584,
+              "xors": 35622075
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 482305290,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "fe115acb3d29364fdb1151591dac6902aab72fc3afe084739ad9adacac29d25c7ce7adfe03ddb9da4347ed2a8bf68c58",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "1",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "474181f301b514fbdc7be1be32377cfc14f5bf86a535acdcbb750c4aa75db3982dd46edd333de4075055cfa736c3a7e3",
+              "<WORK>/board-work/batch-strict-n1/synthetic/private",
+              "<WORK>/board-work/batch-strict-n1/final/stage-1.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              9306424
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 70,
+            "sampled_darwin_tree_phys_footprint_bytes": 9306424,
+            "sampled_process_tree_peak_rss_bytes": 9879552,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 9912320,
+            "wait4_system_seconds": 0.428,
+            "wait4_user_seconds": 14.094,
+            "wall_seconds": 16.626
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "1",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "474181f301b514fbdc7be1be32377cfc14f5bf86a535acdcbb750c4aa75db3982dd46edd333de4075055cfa736c3a7e3",
+              "<WORK>/board-work/batch-strict-n1/final/stage-1.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              9257296
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 34,
+            "sampled_darwin_tree_phys_footprint_bytes": 9257296,
+            "sampled_process_tree_peak_rss_bytes": 9699328,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 9699328,
+            "wait4_system_seconds": 0.206,
+            "wait4_user_seconds": 6.723,
+            "wall_seconds": 8.065
+          }
+        },
+        {
+          "stage": 2,
+          "started_utc": "2026-12-04T12:40:48Z",
+          "done_utc": "2026-12-04T12:41:08Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 5770587,
+              "inputs": 512,
+              "nots": 572675,
+              "xors": 27233872
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 369555786,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "5000928b66a95ce710748f44c6d3dbc4572aed9c172c16c2afa3fc6950cdb111c527de85d6eff883f1f1f31c35518ae5",
+            "switches": 0
+          },
+          "proof_file_bytes": 369555786,
+          "proof_sha256": "5f12a4d41490c21f3a52c078da10d216bb64a3c7f245469b355a41bc0cc41ef1",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 5770587,
+              "inputs": 512,
+              "nots": 572675,
+              "xors": 27233872
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 369555786,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "5000928b66a95ce710748f44c6d3dbc4572aed9c172c16c2afa3fc6950cdb111c527de85d6eff883f1f1f31c35518ae5",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 1,
+            "gates": {
+              "ands": 5770587,
+              "inputs": 512,
+              "nots": 572675,
+              "xors": 27233872
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 369555786,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "5000928b66a95ce710748f44c6d3dbc4572aed9c172c16c2afa3fc6950cdb111c527de85d6eff883f1f1f31c35518ae5",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "2",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "b58a83f851b25b244c5adbdcef614d66b0f9d310f872c9b51429f84c20bd9c504f20792d366e3877c50a5442d61df6a3",
+              "<WORK>/board-work/batch-strict-n1/synthetic/private",
+              "<WORK>/board-work/batch-strict-n1/final/stage-2.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              6472016
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 56,
+            "sampled_darwin_tree_phys_footprint_bytes": 6455632,
+            "sampled_process_tree_peak_rss_bytes": 7077888,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7340032,
+            "wait4_system_seconds": 0.331,
+            "wait4_user_seconds": 10.888,
+            "wall_seconds": 13.301
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/board-work/batch-strict-n1/synthetic/public",
+              "1",
+              "2",
+              "4ce3e398f8825dbb67879de7682cb606eeeb3bfb3647aabd8642cae174ce16c1ff6909566479882ee86dc1dbc4a88421",
+              "b58a83f851b25b244c5adbdcef614d66b0f9d310f872c9b51429f84c20bd9c504f20792d366e3877c50a5442d61df6a3",
+              "<WORK>/board-work/batch-strict-n1/final/stage-2.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              6111544
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 23,
+            "sampled_darwin_tree_phys_footprint_bytes": 6111544,
+            "sampled_process_tree_peak_rss_bytes": 7077888,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7159808,
+            "wait4_system_seconds": 0.075,
+            "wait4_user_seconds": 4.975,
+            "wall_seconds": 5.153
+          }
+        }
+      ]
+    },
+    {
+      "count": 2,
+      "start_utc": "2026-12-04T12:36:22Z",
+      "end_utc": "2026-12-04T12:39:26Z",
+      "programs_sha256": {
+        "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6": "f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+        "<WORK>/proof-work/tools-target/release/pqmix-tools": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50"
+      },
+      "contemporaneous_source_sha256": {
+        "proof/specialized/Cargo.toml": "843ddd2d31ef7847d6f1f53e1858122cd1def145121837b92908714b8b62b59b",
+        "proof/specialized/Cargo.lock": "4d458dfade836d8f40e6c5bf2acad5c1306e7fd3e0e4b4dc271e2c67bfca3070",
+        "proof/specialized/build.rs": "64751ffc8c16dfa89a1e71eedee3573fa23a345c8daa1a0c3f1b09f49361babf",
+        "proof/specialized/src/argument.rs": "5cf8522540c1329f19deb75eebd0f814f738249bd36e1328437052e42b47a2f4",
+        "proof/specialized/src/batch.rs": "f0512971ef52e78742628c1f4e72e75d17f7e7a05be53d1413db0d5a3c197cc3",
+        "proof/specialized/src/cast.rs": "27022f8ef92a4a89687722a53c6e6036b74f4ab13ca5024e8242c6342ce12a1f",
+        "proof/specialized/src/circuit.rs": "b4469bc459abd7f17d58ff60eee638673113182c69e0dec6e1f432007b7261f0",
+        "proof/specialized/src/lib.rs": "73e5d82396a2548dfb3c1f7a9aa266ecb3292c851d83a12afa3a1d81d8d192a8",
+        "proof/specialized/src/main.rs": "8a1a8cc4e6d6ea482dac38d6f25e74e83077b317131f8d88efcbf5564a6a39b9",
+        "proof/specialized/src/mlkem.rs": "8e9a0a4f4b42e58a821710f19985fc4f134ab8ad868d8aefe1c2d0bfd4e65953",
+        "proof/specialized/src/symmetric.rs": "29efe966374283f29a1407464f12d98d966eeae8ea9ca3ea5d3abe266ae41659",
+        "proof/specialized/src/bin_helpers/batch.rs": "bfc81ef509f5ee80df528d590867a445807eff589ba9acd4121d166fd2c539d4",
+        "proof/specialized/src/symmetric/aes.rs": "3076bb1ab7a8bc5d0a818de96dc7f085406347585b90fa6f1cf627157e6f242c",
+        "proof/specialized/src/symmetric/keccak.rs": "41e15f5c97882301aca9eee613105093c325e9e81f7b3ec86442857ffb7e40f4",
+        "proof/specialized/src/symmetric/sha2.rs": "170112d445e6e425c6c5372e387f9db8ddff9cc95f5d34ac74751eb44d4bc077",
+        "proof/specialized/src/symmetric/tests.rs": "4182a93e65070a5ecf40b31d425879d0094b9efa64d1bdc42200250b510a06a3",
+        "proof/relation/src/lib.rs": "70eb659a28a180399cdda016eff3eb28a5f6c932efb72227052f0f398561e045",
+        "proof/relation/src/envelope.rs": "39390776e932c22edd1ed43cc8643812ef877a64cbee1ad432e7c915b7c347f2"
+      },
+      "public_input_sha256": {
+        "session.bin": "352afe186c2cfc135861b1926b5947ba5f58334493b5a0055d93a80504d63d05",
+        "keys.bin": "b32b195ac9f37d707e39105573863f03830a6c61860743927b6184dded73e30e",
+        "tag-commitments.bin": "5919937b6d0bd5dfb03140d499ffd3c606872c733fcc3a23d467b3ba2a129b57",
+        "board-0.bin": "94ddefe959f58c3c9441fadda44aaad7ae6400d0c79807d5cf6f174e8637ea6f",
+        "board-1.bin": "158ee010b36f014959ec53a5492a8e92a57389303a4be1cba8928a5fc3430e8f",
+        "board-2.bin": "2537eb2f860f27be60ad2e75a9cdeb0e93214eedcf88f122e2b1ec06b852c86a",
+        "board-3.bin": "8a22f1f0c4e802a775766bbd6e0b4d70c321590fde79d991d86f1f42bdb0de5c"
+      },
+      "public_pins": {
+        "casts": "c9760e7a969f8fec30f013fbfacbcd800fc5db55f1261bd5e6899e6319ff2b32c1b7ebb5009f41e013e60c75018fd991",
+        "chain": "af9e89ffa2ac9ba3e7cfe1d61c4abcd85f40d7e14b457655e401a3d8044195b059ab5761f79066ba73c790e80e584cf5",
+        "roster": "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+        "stage0": "81c1fa50b07fbf99be9f9c26703671f2690fd414302316582012f83c488bf80a1083757d0583ce3a67ac22a01f723ace",
+        "stage1": "1bf049d421ccb18250368265543b1123505e868b49661b5cf9ec4d79a88dab1a68b418b32b9315c3f30df0102245bffb",
+        "stage2": "e479f4fed6ede03f4fc9aca31c2c784de660d1f5f2619acaa20af43477d2b96c8acd5afaf06e6e3d2b94a1dd71ad9d87"
+      },
+      "stages": [
+        {
+          "stage": 0,
+          "started_utc": "2026-12-04T12:36:22Z",
+          "done_utc": "2026-12-04T12:37:37Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 18659066,
+              "inputs": 1025,
+              "nots": 1829646,
+              "xors": 88253208
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 1194451274,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "a40eade0945ac91c6a5b1abf41aa6b6cb67e034d5f9ba8838dc02be1fa74a7295ac3ce767117411f3edb9399695fa4cf",
+            "switches": 1
+          },
+          "proof_file_bytes": 1194451274,
+          "proof_sha256": "4d624f8c6f0132f84c17049d7a4d76b38905abbd333653bb6a1430d8760c9e4c",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 18659066,
+              "inputs": 1025,
+              "nots": 1829646,
+              "xors": 88253208
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 1194451274,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "a40eade0945ac91c6a5b1abf41aa6b6cb67e034d5f9ba8838dc02be1fa74a7295ac3ce767117411f3edb9399695fa4cf",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 18659066,
+              "inputs": 1025,
+              "nots": 1829646,
+              "xors": 88253208
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 1194451274,
+            "repetitions": 512,
+            "stage": 0,
+            "statement": "a40eade0945ac91c6a5b1abf41aa6b6cb67e034d5f9ba8838dc02be1fa74a7295ac3ce767117411f3edb9399695fa4cf",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "0",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "81c1fa50b07fbf99be9f9c26703671f2690fd414302316582012f83c488bf80a1083757d0583ce3a67ac22a01f723ace",
+              "<WORK>/specialized-fixture-first/private",
+              "<WORK>/board-work/batch-strict-research/final/stage-0.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              7029096
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 187,
+            "sampled_darwin_tree_phys_footprint_bytes": 7029096,
+            "sampled_process_tree_peak_rss_bytes": 7634944,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7634944,
+            "wait4_system_seconds": 0.962,
+            "wait4_user_seconds": 36.897,
+            "wall_seconds": 46.154
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "0",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "81c1fa50b07fbf99be9f9c26703671f2690fd414302316582012f83c488bf80a1083757d0583ce3a67ac22a01f723ace",
+              "<WORK>/board-work/batch-strict-research/final/stage-0.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              6816104
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 90,
+            "sampled_darwin_tree_phys_footprint_bytes": 6816104,
+            "sampled_process_tree_peak_rss_bytes": 7684096,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 7684096,
+            "wait4_system_seconds": 0.528,
+            "wait4_user_seconds": 18.803,
+            "wall_seconds": 22.785
+          }
+        },
+        {
+          "stage": 1,
+          "started_utc": "2026-12-04T12:37:37Z",
+          "done_utc": "2026-12-04T12:38:37Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 15064983,
+              "inputs": 1025,
+              "nots": 1485735,
+              "xors": 71244929
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 964429962,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "0851f7fd23dd756542790dff878b945f1d91bfb1065fa20c8fd293c2be27e5c226badd5d23987f6e938b0be2db351efd",
+            "switches": 1
+          },
+          "proof_file_bytes": 964429962,
+          "proof_sha256": "776b4e4ff7cef01586afb842bbd6ee3abff4568b1a87464d2af6bc086f737935",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 15064983,
+              "inputs": 1025,
+              "nots": 1485735,
+              "xors": 71244929
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 964429962,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "0851f7fd23dd756542790dff878b945f1d91bfb1065fa20c8fd293c2be27e5c226badd5d23987f6e938b0be2db351efd",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 15064983,
+              "inputs": 1025,
+              "nots": 1485735,
+              "xors": 71244929
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 964429962,
+            "repetitions": 512,
+            "stage": 1,
+            "statement": "0851f7fd23dd756542790dff878b945f1d91bfb1065fa20c8fd293c2be27e5c226badd5d23987f6e938b0be2db351efd",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "1",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "1bf049d421ccb18250368265543b1123505e868b49661b5cf9ec4d79a88dab1a68b418b32b9315c3f30df0102245bffb",
+              "<WORK>/specialized-fixture-first/private",
+              "<WORK>/board-work/batch-strict-research/final/stage-1.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              9273680
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 155,
+            "sampled_darwin_tree_phys_footprint_bytes": 9208144,
+            "sampled_process_tree_peak_rss_bytes": 11534336,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 11534336,
+            "wait4_system_seconds": 0.895,
+            "wait4_user_seconds": 31.473,
+            "wall_seconds": 37.202
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "1",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "1bf049d421ccb18250368265543b1123505e868b49661b5cf9ec4d79a88dab1a68b418b32b9315c3f30df0102245bffb",
+              "<WORK>/board-work/batch-strict-research/final/stage-1.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              10862928
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 74,
+            "sampled_darwin_tree_phys_footprint_bytes": 10846544,
+            "sampled_process_tree_peak_rss_bytes": 11780096,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 11780096,
+            "wait4_system_seconds": 0.426,
+            "wait4_user_seconds": 14.727,
+            "wall_seconds": 18.549
+          }
+        },
+        {
+          "stage": 2,
+          "started_utc": "2026-12-04T12:38:37Z",
+          "done_utc": "2026-12-04T12:39:26Z",
+          "circuit_size": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 11541616,
+              "inputs": 1025,
+              "nots": 1148699,
+              "xors": 54468584
+            },
+            "kind": "circuit_size",
+            "proof_bytes": 738934474,
+            "proof_verified": false,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "c1e5562cd6d6ad34e24907d1486f7f84f518786fb8c11bc350aa717f3d419c5bce5be98da5d1c62d9f60af9489b3e795",
+            "switches": 1
+          },
+          "proof_file_bytes": 738934474,
+          "proof_sha256": "2d29c4b30def662c352afd39c4a63c99d36ee78cd5d21b34fb0b3934800ac5b3",
+          "prove_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 11541616,
+              "inputs": 1025,
+              "nots": 1148699,
+              "xors": 54468584
+            },
+            "kind": "strict_proof_created",
+            "proof_bytes": 738934474,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "c1e5562cd6d6ad34e24907d1486f7f84f518786fb8c11bc350aa717f3d419c5bce5be98da5d1c62d9f60af9489b3e795",
+            "strict_verification": false
+          },
+          "verify_result": {
+            "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+            "count": 2,
+            "gates": {
+              "ands": 11541616,
+              "inputs": 1025,
+              "nots": 1148699,
+              "xors": 54468584
+            },
+            "kind": "strict_proof_verified",
+            "proof_bytes": 738934474,
+            "repetitions": 512,
+            "stage": 2,
+            "statement": "c1e5562cd6d6ad34e24907d1486f7f84f518786fb8c11bc350aa717f3d419c5bce5be98da5d1c62d9f60af9489b3e795",
+            "strict_verification": true
+          },
+          "prove_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "prove",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "2",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "e479f4fed6ede03f4fc9aca31c2c784de660d1f5f2619acaa20af43477d2b96c8acd5afaf06e6e3d2b94a1dd71ad9d87",
+              "<WORK>/specialized-fixture-first/private",
+              "<WORK>/board-work/batch-strict-research/final/stage-2.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              8798544
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 128,
+            "sampled_darwin_tree_phys_footprint_bytes": 8798544,
+            "sampled_process_tree_peak_rss_bytes": 9158656,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 9420800,
+            "wait4_system_seconds": 0.821,
+            "wait4_user_seconds": 24.316,
+            "wall_seconds": 32.325
+          },
+          "verify_measurement": {
+            "command": [
+              "<WORK>/evidence-work/pqmix-specialized-f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+              "batch",
+              "verify",
+              "<WORK>/specialized-fixture-first/public",
+              "2",
+              "2",
+              "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+              "e479f4fed6ede03f4fc9aca31c2c784de660d1f5f2619acaa20af43477d2b96c8acd5afaf06e6e3d2b94a1dd71ad9d87",
+              "<WORK>/board-work/batch-strict-research/final/stage-2.proof"
+            ],
+            "darwin_per_process_lifetime_peak_bytes": [
+              7733584
+            ],
+            "exit": 0,
+            "limit_mib": 3900,
+            "rss_samples": 52,
+            "sampled_darwin_tree_phys_footprint_bytes": 7733584,
+            "sampled_process_tree_peak_rss_bytes": 8175616,
+            "sampling_errors": [],
+            "sleep_between_samples_seconds": 0.2,
+            "stopped_for_memory": false,
+            "wait4_maxrss_bytes": 8306688,
+            "wait4_system_seconds": 0.25,
+            "wait4_user_seconds": 10.844,
+            "wall_seconds": 12.377
+          }
+        }
+      ]
+    }
+  ],
+  "source_refactor_replay": {
+    "scope": "Rebuilt the public verifier from the shared local I/O utility after the timed runs. Its generated size JSON for population two, stage two is identical byte-for-byte to that of the timed executable. It verified the original proof using public inputs only.",
+    "new_executable_sha256": "5a2a009e7a0d479263e8ef1d528e99215af1438ff9199e647c340350094dae2b",
+    "unchanged_circuit_id": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+    "result": {
+      "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "count": 2,
+      "gates": {
+        "ands": 11541616,
+        "inputs": 1025,
+        "nots": 1148699,
+        "xors": 54468584
+      },
+      "kind": "strict_proof_verified",
+      "proof_bytes": 738934474,
+      "repetitions": 512,
+      "stage": 2,
+      "statement": "c1e5562cd6d6ad34e24907d1486f7f84f518786fb8c11bc350aa717f3d419c5bce5be98da5d1c62d9f60af9489b3e795",
+      "strict_verification": true
+    },
+    "negative_checks": {
+      "public_argument_bit_flip": {
+        "exit": 1,
+        "stdout_bytes": 0,
+        "stderr": "pqmix-specialized: opened output share mismatch"
+      },
+      "strict_argument_under_trial_policy": {
+        "exit": 1,
+        "stdout_bytes": 0,
+        "stderr": "pqmix-specialized: wrong proof length for the authorized board and policy"
+      },
+      "mismatched_stage_pin": {
+        "exit": 1,
+        "stdout_bytes": 0,
+        "stderr": "pqmix-specialized: authenticated stage anchor mismatch"
+      }
+    }
+  },
+  "root_entry_replay": {
+    "command_template": "./run.sh kem specialized batch verify PUBLIC 1 2 ROSTER STAGE2_ANCHOR STAGE2_PROOF",
+    "exit": 0,
+    "result": {
+      "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "count": 1,
+      "gates": {
+        "ands": 5770587,
+        "inputs": 512,
+        "nots": 572675,
+        "xors": 27233872
+      },
+      "kind": "strict_proof_verified",
+      "proof_bytes": 369555786,
+      "repetitions": 512,
+      "stage": 2,
+      "statement": "5000928b66a95ce710748f44c6d3dbc4572aed9c172c16c2afa3fc6950cdb111c527de85d6eff883f1f1f31c35518ae5",
+      "strict_verification": true
+    }
+  },
+  "root_help_checks": [
+    {
+      "argv": [
+        "./run.sh",
+        "kem",
+        "specialized",
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "pqmix-specialized pins PUBLIC COUNT\npqmix-specialized size PUBLIC COUNT ROSTER SLOTS SLOT\npqmix-specialized cast PUBLIC COUNT ROSTER SLOTS SLOT NEW_DIRECTORY  (private choice on stdin)\npqmix-specialized verify-cast PUBLIC COUNT ROSTER SLOTS SLOT DIRECTORY\npqmix-specialized trial-cast R PUBLIC COUNT ROSTER SLOTS SLOT NEW_DIRECTORY\npqmix-specialized trial-verify-cast R PUBLIC COUNT ROSTER SLOTS SLOT DIRECTORY\npqmix-specialized batch --help\nThe strict cast verifier uses 512 repetitions. Trial proofs are research measurements.\n"
+    },
+    {
+      "argv": [
+        "./run.sh",
+        "kem",
+        "specialized",
+        "batch",
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "Usage\n  pqmix-specialized batch pins PUBLIC COUNT STAGE\n  pqmix-specialized batch size PUBLIC COUNT STAGE ROSTER ANCHOR\n  pqmix-specialized batch prove PUBLIC COUNT STAGE ROSTER ANCHOR PRIVATE_DIR NEW_PROOF\n  pqmix-specialized batch verify PUBLIC COUNT STAGE ROSTER ANCHOR PROOF\n  pqmix-specialized batch trial-prove R PUBLIC COUNT STAGE ROSTER ANCHOR PRIVATE_DIR NEW_PROOF\n  pqmix-specialized batch trial-verify R PUBLIC COUNT STAGE ROSTER ANCHOR PROOF\n"
+    },
+    {
+      "argv": [
+        "./run.sh",
+        "kem",
+        "specialized",
+        "batch",
+        "-h"
+      ],
+      "exit": 0,
+      "stdout": "Usage\n  pqmix-specialized batch pins PUBLIC COUNT STAGE\n  pqmix-specialized batch size PUBLIC COUNT STAGE ROSTER ANCHOR\n  pqmix-specialized batch prove PUBLIC COUNT STAGE ROSTER ANCHOR PRIVATE_DIR NEW_PROOF\n  pqmix-specialized batch verify PUBLIC COUNT STAGE ROSTER ANCHOR PROOF\n  pqmix-specialized batch trial-prove R PUBLIC COUNT STAGE ROSTER ANCHOR PRIVATE_DIR NEW_PROOF\n  pqmix-specialized batch trial-verify R PUBLIC COUNT STAGE ROSTER ANCHOR PROOF\n"
+    }
+  ],
+  "path_convention": "<WORK> denotes a user-selected local run workspace. Its checkout/ is the repository. Relative paths below it retain the original fixture, tool and output directory names. Substitute a local path for <WORK> before replay. Resource measurements, exit status, content hashes and public proof pins are unchanged.",
+  "production_loader_replay": {
+    "scope": "Final Rust root entry and public-only verifier after independent file-backed large-board capture and byte-level canonical key validation; previously generated strict synthetic argument for N=1, stage 2.",
+    "executable_sha256": "6b26978d7c52eb2463796da695f7799c34fc5e31865ae6032d43038f4bf6e6db",
+    "source_sha256": {
+      "proof/specialized/src/batch_io.rs": "8f4525a2c8abf0dccb49e8e2d12597d035b426cacff78271ba005c2312ba6bdc",
+      "proof/specialized/io/src/storage.rs": "4ecf48263a830cfe2e13d787f992baa6dc7160aae121ebb594c8ce86efc3e8de",
+      "proof/specialized/io/Cargo.toml": "b38851f4715db258909b8fadf032a65dedfb17ee7e4a12c1e9b1ebb9c43b5fdc",
+      "proof/specialized/io/Cargo.lock": "9ba56faa3d5898dad771c914d62177f7b7f4f330ab251cadfeca45791d58097b",
+      "proof/specialized/io/tests/files.rs": "fb446d9091afda026a8c6b03cce0d7898c6a803ae06ef08539ba09fdcb505392"
+    },
+    "root_command": "./run.sh kem specialized batch verify PUBLIC 1 2 ROSTER STAGE2_ANCHOR STAGE2_PROOF",
+    "exit": 0,
+    "reply": {
+      "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "count": 1,
+      "gates": {
+        "ands": 5770587,
+        "inputs": 512,
+        "nots": 572675,
+        "xors": 27233872
+      },
+      "kind": "strict_proof_verified",
+      "proof_bytes": 369555786,
+      "repetitions": 512,
+      "stage": 2,
+      "statement": "5000928b66a95ce710748f44c6d3dbc4572aed9c172c16c2afa3fc6950cdb111c527de85d6eff883f1f1f31c35518ae5",
+      "strict_verification": true
+    },
+    "validation": "Four separately locked IO tests passed, including APFS-preferred and forced-copy source mutation/truncation/replacement, full 2,048-record frozen-reader mutation, 320 canonical-key equivalence vectors against RustCrypto, and invalid file types and lengths. Strict Clippy passed.",
+    "bulk_resource_evidence": "evidence/kem/specialized-budget-diagnostic.json"
+  }
+}

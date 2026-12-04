@@ -1,5 +1,6 @@
 use crate::disk::*;
 use anyhow::{ensure, Context, Result};
+use pqmix_board::CastProfile;
 use pqmix_kem::{freeze_terminal, TerminalHeader};
 use pqmix_relation::{hash, roster_digest, Hash};
 use serde::{Deserialize, Serialize};
@@ -15,6 +16,12 @@ pub struct Pins {
     pub count: u32,
     pub roster: String,
     pub slots: String,
+    #[serde(default, skip_serializing_if = "CastProfile::is_legacy")]
+    pub cast_profile: CastProfile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast_circuit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub batch_circuit: Option<String>,
     #[serde(default)]
     pub casts: Option<String>,
     #[serde(default)]
@@ -65,6 +72,7 @@ impl Pins {
         }
         let p: Self = serde_json::from_slice(&bytes(&file, 8192)?)?;
         sane_count(p.count)?;
+        p.require_profile(p.cast_profile)?;
         ensure!(
             p.authority == "externally-authenticated"
                 || (allow_synthetic && p.authority == "synthetic-self-pinned"),
@@ -82,7 +90,32 @@ impl Pins {
         }
         Ok(p)
     }
+    pub fn require_profile(&self, expected: CastProfile) -> Result<()> {
+        ensure!(
+            self.cast_profile == expected
+                && self.cast_circuit == expected.circuit_pin()
+                && self.batch_circuit == expected.batch_pin(),
+            "authenticated cast profile or source identifier differs from trusted selection"
+        );
+        Ok(())
+    }
+    pub fn local_record(&self) -> String {
+        if let Some(batch) = &self.batch_circuit {
+            return format!(
+                "{}\n{}\n{}\n",
+                self.cast_profile.label(),
+                self.cast_circuit.as_deref().unwrap_or(""),
+                batch
+            );
+        }
+        format!(
+            "{}\n{}\n",
+            self.cast_profile.label(),
+            self.cast_circuit.as_deref().unwrap_or("")
+        )
+    }
     pub fn verify_registration(&self, public: &Path) -> Result<()> {
+        self.require_profile(self.cast_profile)?;
         let (roster, slots, _) = registered(public, self.count)?;
         ensure!(
             digest(&self.roster)? == roster && digest(&self.slots)? == slots,
@@ -97,11 +130,7 @@ pub fn registered(public: &Path, n: u32) -> Result<(Hash, Hash, TerminalHeader)>
     let keys = exact(&public.join("keys.bin"), 9408)?;
     let mut ids = [[0u8; 48]; 6];
     for (i, key) in keys.chunks_exact(1568).enumerate() {
-        for t in key[..1536].chunks_exact(3) {
-            let a = u16::from(t[0]) | (u16::from(t[1] & 15) << 8);
-            let b = u16::from(t[1] >> 4) | (u16::from(t[2]) << 4);
-            ensure!(a < 3329 && b < 3329, "noncanonical public key");
-        }
+        pqmix_board::validate_mlkem1024_public_key(key)?;
         ids[i] = hash(&[key]);
     }
     ensure!(
@@ -133,8 +162,10 @@ pub fn header(public: &Path, pins: &Pins) -> Result<TerminalHeader> {
     h.quorum = pair(value(&pins.quorum)?)?;
     Ok(h)
 }
-fn scan(board: &Path, public: &Path, n: u32, phase: &str) -> Result<Value> {
-    let output = Command::new(board)
+fn scan(board: &Path, public: &Path, n: u32, phase: &str, profile: CastProfile) -> Result<Value> {
+    let mut cmd = Command::new(board);
+    cmd.args(["--cast-profile", profile.label()]);
+    let output = cmd
         .arg("inspect")
         .arg(public)
         .args(["--count", &n.to_string(), "--phase", phase])
@@ -144,7 +175,13 @@ fn scan(board: &Path, public: &Path, n: u32, phase: &str) -> Result<Value> {
         output.status.success() && output.stdout.len() < 16384,
         "board inspection failed"
     );
-    Ok(serde_json::from_slice(&output.stdout)?)
+    let v: Value = serde_json::from_slice(&output.stdout)?;
+    ensure!(
+        v.get("cast_circuit").and_then(Value::as_str) == profile.circuit_pin().as_deref()
+            && v.get("batch_circuit").and_then(Value::as_str) == profile.batch_pin().as_deref(),
+        "independent board inspector uses a different proof profile"
+    );
+    Ok(v)
 }
 fn field(json: &Value, key: &str) -> Result<String> {
     let s = json
@@ -156,7 +193,13 @@ fn field(json: &Value, key: &str) -> Result<String> {
 }
 pub fn root(board: &Path, public: &Path, n: u32, phase: u8) -> Result<String> {
     field(
-        &scan(board, public, n, &format!("board{phase}"))?,
+        &scan(
+            board,
+            public,
+            n,
+            &format!("board{phase}"),
+            CastProfile::Risc0,
+        )?,
         &format!("root{phase}"),
     )
 }
@@ -166,6 +209,7 @@ pub fn candidate(
     n: u32,
     last: Option<u8>,
     quorum: Option<&str>,
+    profile: CastProfile,
 ) -> Result<Pins> {
     let (r, c, mut head) = registered(public, n)?;
     let mut p = Pins {
@@ -173,6 +217,9 @@ pub fn candidate(
         count: n,
         roster: hex::encode(r),
         slots: hex::encode(c),
+        cast_profile: profile,
+        cast_circuit: profile.circuit_pin(),
+        batch_circuit: profile.batch_pin(),
         casts: None,
         stages: Default::default(),
         roots: Default::default(),
@@ -183,19 +230,19 @@ pub fn candidate(
     if let Some(last) = last {
         ensure!(last <= 3, "bad board number");
         let b = board.context("board program required")?;
-        p.casts = Some(field(&scan(b, public, n, "casts")?, "casts")?);
+        p.casts = Some(field(&scan(b, public, n, "casts", profile)?, "casts")?);
         for level in 0..=last {
             p.roots[usize::from(level)] = Some(root(b, public, n, level)?);
             if level > 0 {
                 let stage = level - 1;
                 p.stages[usize::from(stage)] = Some(field(
-                    &scan(b, public, n, &stage.to_string())?,
+                    &scan(b, public, n, &stage.to_string(), profile)?,
                     &format!("stage{stage}"),
                 )?);
             }
         }
         if last == 3 {
-            p.chain = Some(field(&scan(b, public, n, "chain")?, "chain")?);
+            p.chain = Some(field(&scan(b, public, n, "chain", profile)?, "chain")?);
             if let Some(q) = quorum {
                 head.quorum = pair(q)?;
                 p.quorum = Some(q.to_owned());
@@ -224,7 +271,13 @@ pub fn receipt_ok(host: &Path, journal: &Path, receipt: &Path) -> Result<()> {
         .output()?;
     receipt_ack(res.status.success(), &res.stdout)
 }
-pub fn audited(board: &Path, host: &Path, data: &Path, p: &Pins, phase: Option<u8>) -> Result<()> {
+pub fn audited(
+    board: &Path,
+    host: Option<&Path>,
+    data: &Path,
+    p: &Pins,
+    phase: Option<u8>,
+) -> Result<()> {
     p.verify_registration(&data.join("public"))?;
     let (verb, tag, anchor) = match phase {
         None => ("verify-chain", "chain".to_owned(), value(&p.chain)?),
@@ -237,6 +290,7 @@ pub fn audited(board: &Path, host: &Path, data: &Path, p: &Pins, phase: Option<u
         _ => anyhow::bail!("invalid verification phase"),
     };
     let mut cmd = Command::new(board);
+    cmd.args(["--cast-profile", p.cast_profile.label()]);
     cmd.arg(verb)
         .arg(data.join("public"))
         .arg(data.join("receipts"))
@@ -247,9 +301,19 @@ pub fn audited(board: &Path, host: &Path, data: &Path, p: &Pins, phase: Option<u
             &p.roster,
             "--anchor",
             anchor,
-            "--verifier",
-        ])
-        .arg(host);
+        ]);
+    if let Some(host) = host {
+        cmd.arg("--verifier").arg(host);
+    }
+    if !p.cast_profile.is_legacy() {
+        cmd.args(["--cast-circuit", value(&p.cast_circuit)?]);
+        if let Some(id) = &p.batch_circuit {
+            cmd.args(["--batch-circuit", id]);
+        }
+        if phase == Some(0) || phase.is_none() {
+            cmd.args(["--slots", &p.slots]);
+        }
+    }
     if let Some(level @ 1..=3) = phase {
         cmd.args(["--stage", &(level - 1).to_string()]);
     }
@@ -265,7 +329,7 @@ pub fn audited(board: &Path, host: &Path, data: &Path, p: &Pins, phase: Option<u
     );
     Ok(())
 }
-pub fn prefix(board: &Path, host: &Path, data: &Path, p: &Pins, last: u8) -> Result<()> {
+pub fn prefix(board: &Path, host: Option<&Path>, data: &Path, p: &Pins, last: u8) -> Result<()> {
     for phase in 0..=last {
         audited(board, host, data, p, Some(phase))?;
         ensure!(
@@ -278,14 +342,15 @@ pub fn prefix(board: &Path, host: &Path, data: &Path, p: &Pins, last: u8) -> Res
 }
 pub fn tally(
     board: &Path,
-    host: &Path,
+    host: Option<&Path>,
     opener: &Path,
     data: &Path,
     terminal: &Path,
     p: &Pins,
 ) -> Result<Value> {
-    let out = Command::new(board)
-        .arg("verify-tally")
+    let mut cmd = Command::new(board);
+    cmd.args(["--cast-profile", p.cast_profile.label()]);
+    cmd.arg("verify-tally")
         .arg(data.join("public"))
         .arg(data.join("receipts"))
         .args([
@@ -295,9 +360,22 @@ pub fn tally(
             &p.roster,
             "--anchor",
             value(&p.chain)?,
-            "--verifier",
-        ])
-        .arg(host)
+        ]);
+    if let Some(host) = host {
+        cmd.arg("--verifier").arg(host);
+    }
+    if !p.cast_profile.is_legacy() {
+        cmd.args([
+            "--cast-circuit",
+            value(&p.cast_circuit)?,
+            "--slots",
+            &p.slots,
+        ]);
+        if let Some(id) = &p.batch_circuit {
+            cmd.args(["--batch-circuit", id]);
+        }
+    }
+    let out = cmd
         .arg("--terminal")
         .arg(terminal)
         .args(["--terminal-root", value(&p.terminal_root)?, "--opener"])

@@ -1,0 +1,203 @@
+{
+  "date_utc": "2026-12-04",
+  "start_utc": "12:36:34 UTC",
+  "machine": "Apple M1 Pro 16 GiB; macOS 26.6.2; Rust 1.96.0 release",
+  "worker_threads": 1,
+  "setup": "Fresh one-slot registration with OS-generated six role keys. Private choice via stdin. The voter sampled all slopes, coins, nonces, proof seeds and blinders freshly.",
+  "conditions": "Shared host with the earlier zkVM CPU prover and other stated synthetic measurements. Compilation excluded.",
+  "program_sha256": "f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6",
+  "meter_sha256": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+  "commands": {
+    "cast": [
+      "pqmix-specialized",
+      "cast",
+      "PUBLIC_REGISTRATION",
+      "1",
+      "ROSTER_PIN",
+      "SLOTS_PIN",
+      "0",
+      "CAST_DIRECTORY"
+    ],
+    "verify-cast": [
+      "pqmix-specialized",
+      "verify-cast",
+      "PUBLIC_REGISTRATION",
+      "1",
+      "ROSTER_PIN",
+      "SLOTS_PIN",
+      "0",
+      "CAST_DIRECTORY"
+    ]
+  },
+  "sample": {
+    "cast": {
+      "program": {
+        "cache_seconds": 0.00098025,
+        "circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+        "count": 1,
+        "gates": {
+          "ands": 45751127,
+          "nots": 9444832,
+          "private_inputs": 2384,
+          "proof_bytes": 2928430154,
+          "repetitions": 512,
+          "xors": 190059412
+        },
+        "journal_bytes": 173,
+        "native_encryption_seconds": 0.000773,
+        "operation": "cast",
+        "profile": "strict",
+        "proof_bytes": 2928430154,
+        "proof_verified": false,
+        "proving_seconds": 117.025737833,
+        "repetitions": 512,
+        "roster": "a194d3b57ea9780fc8912739b55b5e8a50f468b0c9568d9442db637ef7e7a1da68558de23252393a222af943c7ec2847",
+        "slot": 0,
+        "slots": "5a72d806f769f8eb1ccd425dfc7d9d7a50cab41c83a8621666786fd02f17d12074950efa2792d526e3fc4264501a4052",
+        "statement": "b31727618a8add2269b83aa18723c5c42c8821f00d11bc7309d48702f2ad2b6c6825acac2b5abf9d02bf0274074bf371",
+        "threads": 1,
+        "total_seconds": 117.058794,
+        "wire_bytes": 10044
+      },
+      "operating_system": {
+        "command": [
+          "pqmix-specialized",
+          "cast",
+          "PUBLIC_REGISTRATION",
+          "1",
+          "ROSTER_PIN",
+          "SLOTS_PIN",
+          "0",
+          "CAST_DIRECTORY"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          21479784
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 478,
+        "sampled_darwin_tree_phys_footprint_bytes": 21479784,
+        "sampled_process_tree_peak_rss_bytes": 20856832,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 20856832,
+        "wait4_system_seconds": 2.715,
+        "wait4_user_seconds": 95.904,
+        "wall_seconds": 117.067
+      }
+    },
+    "verify-cast": {
+      "program": {
+        "cache_seconds": 0.0012615,
+        "circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+        "count": 1,
+        "gates": {
+          "ands": 45751127,
+          "nots": 9444832,
+          "private_inputs": 2384,
+          "proof_bytes": 2928430154,
+          "repetitions": 512,
+          "xors": 190059412
+        },
+        "journal_bytes": 173,
+        "operation": "verify-cast",
+        "profile": "strict",
+        "proof_bytes": 2928430154,
+        "proof_verified": true,
+        "repetitions": 512,
+        "roster": "a194d3b57ea9780fc8912739b55b5e8a50f468b0c9568d9442db637ef7e7a1da68558de23252393a222af943c7ec2847",
+        "slot": 0,
+        "slots": "5a72d806f769f8eb1ccd425dfc7d9d7a50cab41c83a8621666786fd02f17d12074950efa2792d526e3fc4264501a4052",
+        "statement": "b31727618a8add2269b83aa18723c5c42c8821f00d11bc7309d48702f2ad2b6c6825acac2b5abf9d02bf0274074bf371",
+        "threads": 1,
+        "total_seconds": 56.728205125,
+        "verification_seconds": 56.719339042,
+        "wire_bytes": 10044
+      },
+      "operating_system": {
+        "command": [
+          "pqmix-specialized",
+          "verify-cast",
+          "PUBLIC_REGISTRATION",
+          "1",
+          "ROSTER_PIN",
+          "SLOTS_PIN",
+          "0",
+          "CAST_DIRECTORY"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          20742504
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 227,
+        "sampled_darwin_tree_phys_footprint_bytes": 18825576,
+        "sampled_process_tree_peak_rss_bytes": 18939904,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 18939904,
+        "wait4_system_seconds": 1.363,
+        "wait4_user_seconds": 44.632,
+        "wall_seconds": 56.738
+      }
+    }
+  },
+  "public_files": {
+    "cast.proof": {
+      "bytes": 2928430154,
+      "sha256": "81e923fbab991d49fff85a12e92d895c51f6b5286d41d367e45e736bb70d9a6c"
+    },
+    "row.bin": {
+      "bytes": 10044,
+      "sha256": "c3825a6239911fee71ec75dd0398a80b6dc5813adf3fe85fc0c1dedc5c72e52c"
+    },
+    "cast.journal": {
+      "bytes": 173,
+      "sha256": "ccde3c9e32d68fe540b7d24a649aaded0aeba812793770eaa0ff80411edbdebf"
+    }
+  },
+  "root_entrypoint_public_replay": {
+    "command": [
+      "./run.sh",
+      "kem",
+      "specialized",
+      "verify-cast",
+      "PUBLIC_REGISTRATION",
+      "1",
+      "ROSTER_PIN",
+      "SLOTS_PIN",
+      "0",
+      "CAST_DIRECTORY"
+    ],
+    "exit": 0,
+    "program": {
+      "cache_seconds": 0.001525959,
+      "circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "count": 1,
+      "gates": {
+        "ands": 45751127,
+        "nots": 9444832,
+        "private_inputs": 2384,
+        "proof_bytes": 2928430154,
+        "repetitions": 512,
+        "xors": 190059412
+      },
+      "journal_bytes": 173,
+      "operation": "verify-cast",
+      "profile": "strict",
+      "proof_bytes": 2928430154,
+      "proof_verified": true,
+      "repetitions": 512,
+      "roster": "a194d3b57ea9780fc8912739b55b5e8a50f468b0c9568d9442db637ef7e7a1da68558de23252393a222af943c7ec2847",
+      "slot": 0,
+      "slots": "5a72d806f769f8eb1ccd425dfc7d9d7a50cab41c83a8621666786fd02f17d12074950efa2792d526e3fc4264501a4052",
+      "statement": "b31727618a8add2269b83aa18723c5c42c8821f00d11bc7309d48702f2ad2b6c6825acac2b5abf9d02bf0274074bf371",
+      "threads": 1,
+      "total_seconds": 48.563574334,
+      "verification_seconds": 48.5593875,
+      "wire_bytes": 10044
+    }
+  }
+}

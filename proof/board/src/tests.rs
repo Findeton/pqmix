@@ -295,9 +295,11 @@ fn observer_selects_explicit_trusted_paths() {
     let common = [
         "pub", "receipts", "--count", "3", "--roster", &n, "--anchor", &n,
     ];
-    let mut args = vec!["pqmix-board", "verify-chain"];
+    let mut args = vec!["pqmix-board", "--cast-profile", "risc0", "verify-chain"];
     args.extend(common);
-    assert!(Cli::try_parse_from(args).is_err());
+    let cli = Cli::try_parse_from(args).unwrap();
+    let denied = crate::run(cli.action, cli.cast_profile.unwrap()).unwrap_err();
+    assert!(denied.to_string().contains("--verifier"));
     let mut args = vec!["pqmix-board", "verify-tally"];
     args.extend(common);
     args.extend(["--verifier", "/usr/bin/false", "--terminal", "file"]);
@@ -369,4 +371,139 @@ fn native_public_fixture_and_terminal_openings() -> anyhow::Result<()> {
     assert_eq!(opened["ballots"], case.count);
     println!("matched_statements={matched} terminal_openings=verified receipts_checked=0");
     Ok(())
+}
+
+#[test]
+fn strict_cast_profile_binds_pins_slots_and_fixed_repetitions() {
+    use crate::verify::authenticate_profile;
+    use pqmix_board::CastProfile;
+    let f = Fixture::new();
+    let mut snapshot = f.read(Phase::Casts);
+    let historical = snapshot.pins["casts"];
+    snapshot.bind_profile(CastProfile::Specialized);
+    let strict = snapshot.pins["casts"];
+    assert_ne!(strict, historical);
+    let ids = fs::read(f.public.join("credentials.bin")).unwrap();
+    let slots = rel::hash(&[
+        b"pqmix/board/v1/credentials",
+        &snapshot.roster.session,
+        &3u32.to_be_bytes(),
+        &ids,
+    ]);
+    let verify = |anchor: &rel::Hash, registry: Option<&rel::Hash>| {
+        authenticate_profile(
+            &snapshot,
+            Phase::Casts,
+            anchor,
+            &f.receipts,
+            None,
+            CastProfile::Specialized,
+            registry,
+        )
+        .err()
+        .expect("negative case must fail")
+    };
+    assert!(verify(&historical, Some(&slots))
+        .to_string()
+        .contains("anchor"));
+    assert!(verify(&strict, None).to_string().contains("--slots"));
+    assert!(verify(&strict, Some(&[9; 48]))
+        .to_string()
+        .contains("credential"));
+    let mut diagnostic_header = Vec::new();
+    pqmix_specialized::argument::prove(&mut diagnostic_header, &[0; 48], 1, |c| {
+        let x = c.input(true);
+        let y = c.input(true);
+        Ok(c.and(x, y))
+    })
+    .unwrap();
+    for (bytes, reason) in [
+        (b"other proof format".as_slice(), "unknown proof format"),
+        (diagnostic_header.as_slice(), "unexpected proof repetitions"),
+    ] {
+        fs::write(f.receipts.join("cast-0.receipt"), bytes).unwrap();
+        let err = verify(&strict, Some(&slots));
+        assert!(format!("{err:#}").contains(reason));
+    }
+    let legacy = f.read(Phase::Casts);
+    assert!(legacy.require_pin(Phase::Casts, &strict).is_err());
+}
+
+#[test]
+fn strict_bulk_cast_checks_each_slot_against_the_snapshot_and_requires_all_slots() {
+    use pqmix_board::CastBatch;
+    let f = Fixture::new();
+    let snapshot = f.read(Phase::Casts);
+    let slots = rel::hash(&[
+        b"pqmix/board/v1/credentials",
+        &snapshot.roster.session,
+        &3u32.to_be_bytes(),
+        &fs::read(f.public.join("credentials.bin")).unwrap(),
+    ]);
+    let mut batch = CastBatch::open(&f.public, 3, &snapshot.roster.digest, &slots).unwrap();
+    assert!(batch.next(1, &snapshot.cast_statement(1)).is_err());
+    batch.next(0, &snapshot.cast_statement(0)).unwrap();
+    assert!(batch.finish().is_err());
+
+    let mut batch = CastBatch::open(&f.public, 3, &snapshot.roster.digest, &slots).unwrap();
+    let mut modified = snapshot.cast_statement(0);
+    modified[100] ^= 1;
+    assert!(batch.next(0, &modified).is_err());
+}
+
+#[test]
+fn registered_circuit_pins_and_publication_layout_distinguish_all_three_policies() {
+    use pqmix_board::{stage::check_layout, CastProfile};
+    let cast = pqmix_specialized::cast_circuit_id();
+    let batch = pqmix_specialized::batch_circuit_id();
+    let bad = [7; 48];
+    assert!(CastProfile::Risc0.require_circuits(None, None).is_ok());
+    assert!(CastProfile::Risc0
+        .require_circuits(Some(&cast), None)
+        .is_err());
+    assert!(CastProfile::Specialized
+        .require_circuits(Some(&cast), None)
+        .is_ok());
+    assert!(CastProfile::Specialized
+        .require_circuits(Some(&cast), Some(&batch))
+        .is_err());
+    let full = CastProfile::SpecializedBatch;
+    assert!(full.require_circuits(Some(&cast), Some(&batch)).is_ok());
+    for (c, b) in [
+        (None, Some(&batch)),
+        (Some(&bad), Some(&batch)),
+        (Some(&cast), None),
+        (Some(&cast), Some(&bad)),
+    ] {
+        assert!(full.require_circuits(c, b).is_err());
+    }
+    let f = Fixture::new();
+    assert!(check_layout(&f.public, &f.receipts, 3).is_err());
+    let mut full_snapshot = f.read(Phase::Chain);
+    let base = full_snapshot.pins["chain"];
+    full_snapshot.bind_profile(full);
+    assert_ne!(base, full_snapshot.pins["chain"]);
+    assert_ne!(
+        CastProfile::Specialized.phase_pin("chain", &base),
+        full_snapshot.pins["chain"]
+    );
+    let clean = f.scratch.path().join("full-public");
+    fs::create_dir(&clean).unwrap();
+    for name in ["board-0.bin", "cast-2.journal", "terminal.pqmx"] {
+        fs::write(clean.join(name), []).unwrap();
+    }
+    fs::write(f.receipts.join("stage-2.proof"), []).unwrap();
+    check_layout(&clean, &f.receipts, 3).unwrap();
+    for name in [
+        "row-0-0.receipt",
+        "cast-03.receipt",
+        "stage-3.proof",
+        "stage-0-extra.proof",
+    ] {
+        fs::write(f.receipts.join(name), []).unwrap();
+        assert!(check_layout(&clean, &f.receipts, 3).is_err());
+        fs::remove_file(f.receipts.join(name)).unwrap();
+    }
+    fs::write(clean.join("row-0-0.journal"), []).unwrap();
+    assert!(check_layout(&clean, &f.receipts, 3).is_err());
 }

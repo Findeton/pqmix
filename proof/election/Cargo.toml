@@ -8,6 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
+pqmix-board = { path = "../board" }
 anyhow = "=1.0.100"
 clap = { version = "=4.6.0", features = ["derive"] }
 hex = "=0.4.3"

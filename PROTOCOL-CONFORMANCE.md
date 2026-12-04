@@ -1,5 +1,7 @@
 # Protocol conformance
 
+This table covers the earlier RISC Zero cast and per-row proof profile. The current full-stage Boolean profile has its own proof-to-code analysis, authenticated controller and measurement record. [Specialized conformance](SPECIALIZED-PROOF-ANALYSIS.md) · [Whole-stage verifier](SPECIALIZED-BATCH.md) · [Measured results](SPECIALIZED-RESULTS.md)
+
 The [manuscript](pqmix-kem.tex) proves integrity relative to admitted casts and a conditional, single-election swap between two honest voters. Its experiment uses one externally authenticated fixed roster. Each realized board is frozen once. The experiment gives the adversary all permitted public prefixes, including stopped runs. Receipt verification, board authentication and public-transcript simulation are different premises.
 
 The public commands are `./run.sh kem election`, `./run.sh kem board` and `./run.sh kem`. The first runs the proof-gated local controller, the second verifies supplied public evidence, and the third runs the native transport benchmark. A successful terminal archive check authenticates its two disclosed share openings against the supplied terminal pin. [Entry points](README.md) · [Results and machine](KEM-RESULTS.md)

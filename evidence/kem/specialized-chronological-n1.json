@@ -1,0 +1,782 @@
+{
+  "study": "Chronological one-ballot public replay with specialized ML-KEM-1024 cast and whole-stage proofs",
+  "status": "verified local synthetic run",
+  "count": 1,
+  "authority": "Fresh out-of-band synthetic self-pins. The operator retained successive public pin files outside proposals, accepted board snapshots and observer bundle. This supplies the assumed authenticated statements for an isolated experiment.",
+  "controls": {
+    "fresh_state": "Empty session with a newly generated roster of three separate mixer and three trustee roles. No initial cast board, accepted phase or released terminal file existed.",
+    "registered_profile": "No profile option supplied. The registration acknowledged specialized-batch. All four public proofs use the strict 512-repetition SHAKE256 ZKBoo profile. This path requests no RISC Zero, remote proving, guest image or development mode.",
+    "ballot": "One fresh synthetic choice selected uniformly among three options by OS-random-byte rejection sampling; the process suppressed the private input and retained only the authenticated released tally. The final check compared the public count to the locally selected choice.",
+    "order": "One explicit cast admission and three separate stage admissions. Immediately before each new mixer command the harness required an accepted predecessor, an absent target stage and no released state or terminal. Its pin input came from the previous admitted state. No precomputed stage proofs were supplied.",
+    "quorum": "Trustees 1 and 2 released under the final pin containing quorum 12. The third trustee supplied no opening. Release and verification each compute the public tally.",
+    "isolated_observer": "Separate copies of released public data and public proofs were taken by APFS clone. Every original/copy pair had a distinct inode and identical byte contents. The observer ran three pinned public executables under an empty environment (system PATH only). macOS Seatbelt denied network and data reads in the entire project study outside the observer directory. The three named ancestor directories supplied path-traversal metadata only. Metadata access on the logs directory supported inherited outputs. A readable public marker and two separate denied paths were checked under that policy.",
+    "isolated_observer_program": "(version 1)\n(allow default)\n(deny network*)\n(deny file-read* (subpath \"$STUDY\"))\n(allow file-read* (subpath \"$RUN/observer\"))\n(allow file-read-metadata (subpath \"$RUN/logs\"))\n(allow file-read-metadata (literal \"$STUDY\") (literal \"$STUDY/proof-work\") (literal \"$RUN\"))",
+    "seatbelt_controls": {
+      "public_marker": "only public control",
+      "private_marker": "cat: $RUN/observer-private-denial-control: Operation not permitted",
+      "original_authority": "cat: $RUN/authority/initial.json: Operation not permitted"
+    },
+    "mismatched_public_pin": {
+      "change": "The separate authorized pin's roster field was changed to 96 zeros. The original public bundle and its four proofs were unchanged.",
+      "expected": "public verifier rejection",
+      "exit": 1,
+      "stderr": "pqmix-election: registration or fixed slots changed"
+    },
+    "first_observer_configuration": {
+      "status": "stopped before public statement checking",
+      "exit": 1,
+      "wall_seconds": 0.341,
+      "stderr": "pqmix-election: Operation not permitted (os error 1)",
+      "cause_and_correction": "The initial OS policy also denied metadata for the three ancestors between the study root and observer directory. Rust path canonicalization needs that metadata. The operator allowed metadata on exactly those three directories, kept the remainder of the study denied for reads, reran both original-denial controls and the public-read control, and then reran only the observer. No ballot, proof, pin, admission or trustee release was redone."
+    }
+  },
+  "environment": {
+    "system": "Apple M1 Pro, 16 GiB RAM, macOS 26.6.2 (25G83), APFS",
+    "performance": "Measured on a shared machine. A separate previously started RISC Zero CPU benchmark and other short synthetic measurements overlapped. Normal-entry timings include root dispatcher, local offline Cargo cache checks, data publication and all verification that the called role performs. Host filesystem caches are warm in later phases.",
+    "settings": {
+      "CARGO_NET_OFFLINE": "true",
+      "CARGO_BUILD_JOBS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "CARGO_TARGET_DIR": "$RUN/root-target",
+      "PQMIX_KEM_TARGET_DIR": "$RUN/pkg-target",
+      "unset": [
+        "PQMIX_R0VM",
+        "RISC0_DEV_MODE",
+        "PQMIX_PROOF_BUILD"
+      ]
+    },
+    "sampling": "Each timed phase used pqmix-tools measure --rss-limit-mib 2048. wait4 CPU and max RSS are kernel process statistics. Sampled peak process-tree RSS is a sum of live process RSS values; shared pages may be counted repeatedly. The sampled Darwin physical-footprint and lifetime peak fields use proc_pid_rusage. Outputs cover individual command windows rather than the original registration, external pin-copying, public bundle cloning/comparisons and final hash step."
+  },
+  "reproducibility": {
+    "variables": {
+      "$RUN": "fresh owner-only synthetic test directory",
+      "$STUDY": "study checkout and private scratch parent",
+      "$RUN/source": "frozen project source snapshot",
+      "$RUN/trusted": "locally pinned Rust pqmix-board, pqmix-fixture, pqmix-kem, pqmix-tools",
+      "$RUN/observer/trusted": "fresh copies of only pqmix-election, pqmix-board and pqmix-kem"
+    },
+    "registration_command": [
+      "$RUN/source/run.sh",
+      "kem",
+      "election",
+      "--fixture",
+      "$RUN/trusted/pqmix-fixture",
+      "register",
+      "$RUN/state",
+      "$RUN/roles",
+      "--count",
+      "1"
+    ],
+    "registration_completed_utc": "2026-12-04T12:53:27Z",
+    "registration_time": "Unmeasured.",
+    "measurement_driver": "All listed command argv run as child of pqmix-tools measure --rss-limit-mib 2048 $RUN/logs/<phase>.measure.json. A shell only directs child stdout and stderr to local files. The genesis/phase/terminal JSON below records independently retained expected statements.",
+    "source_and_binary_sha256": {
+      "trusted/pqmix-board": "c721f85600d47860fe9a303a6f6e628cc8129cbbcf6bb226e5cbbd1f521ca880",
+      "trusted/pqmix-fixture": "3069267d5f2d86368221d44f99dc998cb852c65091fbdef9277d6eb115884e90",
+      "trusted/pqmix-kem": "6e5b93130c8fad7da6279c44ec8fd84b48590b11a2ed4e4124d6db2acfced39c",
+      "trusted/pqmix-tools": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+      "source/proof/specialized/src/argument.rs": "5cf8522540c1329f19deb75eebd0f814f738249bd36e1328437052e42b47a2f4",
+      "source/proof/election/src/main.rs": "e42589c70f3025a6f9419b912b61e4366c1fa4d87872c416efecc10471ec68d1",
+      "source/proof/election/src/protocol.rs": "ed4c5d323e54afe272ad1831a1f18078dbe5aaaa4a7c9363874f3ed8fb6d8e4e",
+      "pkg-target/release/pqmix-election": "1e8ec8879309b2718b04333e0aade626590b0342507e8dd394c4f6950f5de536",
+      "source/run.sh": "afb76cd179ac4c17bc115c5f7d53b9d6e3b2f9cc333cf82e7b5da0c48b830cc8",
+      "source/proof/specialized/Cargo.lock": "4d458dfade836d8f40e6c5bf2acad5c1306e7fd3e0e4b4dc271e2c67bfca3070"
+    }
+  },
+  "public_pins": {
+    "initial": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": null,
+      "chain": null,
+      "count": 1,
+      "quorum": null,
+      "roots": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        null,
+        null,
+        null
+      ],
+      "terminal_root": null
+    },
+    "casts": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": "434b01331bec674a7c2365c1089ed9bda2eeebb1d6912f537aeb5d5f72057d1202e2ece4a81c1e31e2c3888a92db6697",
+      "chain": null,
+      "count": 1,
+      "quorum": null,
+      "roots": [
+        "921ee37662ba5a3245d9f48b8844cec65ee83ec68606f160fb39c1f359554f085161efc29b01284663ffc5a3832df35a",
+        null,
+        null,
+        null
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        null,
+        null,
+        null
+      ],
+      "terminal_root": null
+    },
+    "stage-0": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": "434b01331bec674a7c2365c1089ed9bda2eeebb1d6912f537aeb5d5f72057d1202e2ece4a81c1e31e2c3888a92db6697",
+      "chain": null,
+      "count": 1,
+      "quorum": null,
+      "roots": [
+        "921ee37662ba5a3245d9f48b8844cec65ee83ec68606f160fb39c1f359554f085161efc29b01284663ffc5a3832df35a",
+        "f78b7592f7b508fe0cc4507425ec1a9d6feee73fe12f7dfa8c4ea575c7134f7b3595e90b27496c7b77badd6834f1138f",
+        null,
+        null
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        "a9f67ab4237fa888c03aa442ecd07891eece1179d7905ed37cfeea09fc417f5a68cf58da052567b033b52b9fd042aed5",
+        null,
+        null
+      ],
+      "terminal_root": null
+    },
+    "stage-1": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": "434b01331bec674a7c2365c1089ed9bda2eeebb1d6912f537aeb5d5f72057d1202e2ece4a81c1e31e2c3888a92db6697",
+      "chain": null,
+      "count": 1,
+      "quorum": null,
+      "roots": [
+        "921ee37662ba5a3245d9f48b8844cec65ee83ec68606f160fb39c1f359554f085161efc29b01284663ffc5a3832df35a",
+        "f78b7592f7b508fe0cc4507425ec1a9d6feee73fe12f7dfa8c4ea575c7134f7b3595e90b27496c7b77badd6834f1138f",
+        "affaa1480c6a0ec4ae556c028e45fbf9ec1fe49069d9651181fc2a111e4a21e30121cd6df12e5f59087afecea517ead4",
+        null
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        "a9f67ab4237fa888c03aa442ecd07891eece1179d7905ed37cfeea09fc417f5a68cf58da052567b033b52b9fd042aed5",
+        "a57835e2382262d7db531e4e68e948393b24071e6ff2d02b58795d45af7b507bc946d462af9e6c0427c423ddee27186e",
+        null
+      ],
+      "terminal_root": null
+    },
+    "stage-2": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": "434b01331bec674a7c2365c1089ed9bda2eeebb1d6912f537aeb5d5f72057d1202e2ece4a81c1e31e2c3888a92db6697",
+      "chain": "b16ba91147ad39d9d00f631329aa5de4a3752acdb5bd4fff90e5f1b0ad3761bce38800c7d05f8cf3840a4b3622acdbd6",
+      "count": 1,
+      "quorum": null,
+      "roots": [
+        "921ee37662ba5a3245d9f48b8844cec65ee83ec68606f160fb39c1f359554f085161efc29b01284663ffc5a3832df35a",
+        "f78b7592f7b508fe0cc4507425ec1a9d6feee73fe12f7dfa8c4ea575c7134f7b3595e90b27496c7b77badd6834f1138f",
+        "affaa1480c6a0ec4ae556c028e45fbf9ec1fe49069d9651181fc2a111e4a21e30121cd6df12e5f59087afecea517ead4",
+        "a40500774d599fe580c6a8c1647ac7e4aeb53369ffb9bba8bf112632d17ae058691c6f53a1b75123abe60eae2bd0a839"
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        "a9f67ab4237fa888c03aa442ecd07891eece1179d7905ed37cfeea09fc417f5a68cf58da052567b033b52b9fd042aed5",
+        "a57835e2382262d7db531e4e68e948393b24071e6ff2d02b58795d45af7b507bc946d462af9e6c0427c423ddee27186e",
+        "2d7329d2500da8a223d3e355ab47b5c8f0276676fd328efb4207fd35433e9bcf58b9a5cf7d2322a9af0e3c21db62a91a"
+      ],
+      "terminal_root": null
+    },
+    "final": {
+      "authority": "synthetic-self-pinned",
+      "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+      "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+      "cast_profile": "specialized-batch",
+      "casts": "434b01331bec674a7c2365c1089ed9bda2eeebb1d6912f537aeb5d5f72057d1202e2ece4a81c1e31e2c3888a92db6697",
+      "chain": "b16ba91147ad39d9d00f631329aa5de4a3752acdb5bd4fff90e5f1b0ad3761bce38800c7d05f8cf3840a4b3622acdbd6",
+      "count": 1,
+      "quorum": "12",
+      "roots": [
+        "921ee37662ba5a3245d9f48b8844cec65ee83ec68606f160fb39c1f359554f085161efc29b01284663ffc5a3832df35a",
+        "f78b7592f7b508fe0cc4507425ec1a9d6feee73fe12f7dfa8c4ea575c7134f7b3595e90b27496c7b77badd6834f1138f",
+        "affaa1480c6a0ec4ae556c028e45fbf9ec1fe49069d9651181fc2a111e4a21e30121cd6df12e5f59087afecea517ead4",
+        "a40500774d599fe580c6a8c1647ac7e4aeb53369ffb9bba8bf112632d17ae058691c6f53a1b75123abe60eae2bd0a839"
+      ],
+      "roster": "41640412430af9606b76092e36ba8d726786282d70ad324c7c6c19f6e604f3a4eeb1fc42e15f0d63bf3f54d58b6e7297",
+      "slots": "bc76eb54e2ebc6e30169c286099fd5141f51297d5914cf393e9a33f31bf77b4195e89e01152d37c2b4d8ad010f4543e1",
+      "stages": [
+        "a9f67ab4237fa888c03aa442ecd07891eece1179d7905ed37cfeea09fc417f5a68cf58da052567b033b52b9fd042aed5",
+        "a57835e2382262d7db531e4e68e948393b24071e6ff2d02b58795d45af7b507bc946d462af9e6c0427c423ddee27186e",
+        "2d7329d2500da8a223d3e355ab47b5c8f0276676fd328efb4207fd35433e9bcf58b9a5cf7d2322a9af0e3c21db62a91a"
+      ],
+      "terminal_root": "84932761d12812495d7389b3ed5e4890da85b451b783f67b23f6056f68f24ade59283e755c7c5795c2546db1dd9e5138"
+    }
+  },
+  "phases": [
+    {
+      "name": "propose-casts",
+      "start_utc": "2026-12-04T12:55:11Z",
+      "end_utc": "2026-12-04T12:59:11Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--fixture",
+        "$RUN/trusted/pqmix-fixture",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/initial.json",
+        "propose-casts",
+        "$RUN/state",
+        "--choices",
+        "$RUN/private-choice.bin"
+      ],
+      "cpu_seconds": 177.749,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          21791080,
+          18760040,
+          98376
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 913,
+        "sampled_darwin_tree_phys_footprint_bytes": 21791080,
+        "sampled_process_tree_peak_rss_bytes": 54788096,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 19251200,
+        "wait4_system_seconds": 9.44,
+        "wait4_user_seconds": 168.309,
+        "wall_seconds": 239.509
+      }
+    },
+    {
+      "name": "admit-casts",
+      "start_utc": "2026-12-04T12:59:11Z",
+      "end_utc": "2026-12-04T13:00:12Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/casts.json",
+        "admit-casts",
+        "$RUN/state",
+        "$RUN/state/proposals/casts"
+      ],
+      "cpu_seconds": 53.837,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          21053800,
+          20595048,
+          10289776
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 253,
+        "sampled_darwin_tree_phys_footprint_bytes": 27017936,
+        "sampled_process_tree_peak_rss_bytes": 28917760,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 22609920,
+        "wait4_system_seconds": 1.475,
+        "wait4_user_seconds": 52.362,
+        "wall_seconds": 60.546
+      },
+      "public_acknowledgment": {
+        "admitted": "casts",
+        "count": 1
+      }
+    },
+    {
+      "name": "mix-0",
+      "start_utc": "2026-12-04T13:00:12Z",
+      "end_utc": "2026-12-04T13:01:50Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--fixture",
+        "$RUN/trusted/pqmix-fixture",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/casts.json",
+        "mix",
+        "$RUN/state",
+        "--stage",
+        "0",
+        "--role",
+        "$RUN/roles/mixer-0"
+      ],
+      "cpu_seconds": 86.829,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          26002032,
+          17252712,
+          16367976,
+          6914384
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 417,
+        "sampled_darwin_tree_phys_footprint_bytes": 26968976,
+        "sampled_process_tree_peak_rss_bytes": 51675136,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 20512768,
+        "wait4_system_seconds": 3.203,
+        "wait4_user_seconds": 83.626,
+        "wall_seconds": 98.51
+      }
+    },
+    {
+      "name": "admit-0",
+      "start_utc": "2026-12-04T13:01:50Z",
+      "end_utc": "2026-12-04T13:03:10Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/stage-0.json",
+        "admit-stage",
+        "$RUN/state",
+        "$RUN/state/proposals/stage-0",
+        "--stage",
+        "0"
+      ],
+      "cpu_seconds": 64.761,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          25789040,
+          19628392,
+          19431784,
+          6947176
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 318,
+        "sampled_darwin_tree_phys_footprint_bytes": 26755984,
+        "sampled_process_tree_peak_rss_bytes": 51347456,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 21184512,
+        "wait4_system_seconds": 1.885,
+        "wait4_user_seconds": 62.876,
+        "wall_seconds": 79.464
+      },
+      "public_acknowledgment": {
+        "admitted": "stage-0",
+        "count": 1
+      }
+    },
+    {
+      "name": "mix-1",
+      "start_utc": "2026-12-04T13:03:10Z",
+      "end_utc": "2026-12-04T13:04:59Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--fixture",
+        "$RUN/trusted/pqmix-fixture",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/stage-0.json",
+        "mix",
+        "$RUN/state",
+        "--stage",
+        "1",
+        "--role",
+        "$RUN/roles/mixer-1"
+      ],
+      "cpu_seconds": 92.234,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          25805448,
+          20365672,
+          18956648,
+          8503608,
+          6979944
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 447,
+        "sampled_darwin_tree_phys_footprint_bytes": 26772392,
+        "sampled_process_tree_peak_rss_bytes": 44498944,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 21921792,
+        "wait4_system_seconds": 3.446,
+        "wait4_user_seconds": 88.788,
+        "wall_seconds": 109.084
+      }
+    },
+    {
+      "name": "admit-1",
+      "start_utc": "2026-12-04T13:04:59Z",
+      "end_utc": "2026-12-04T13:06:21Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/stage-1.json",
+        "admit-stage",
+        "$RUN/state",
+        "$RUN/state/proposals/stage-1",
+        "--stage",
+        "1"
+      ],
+      "cpu_seconds": 72.69,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          21365360,
+          17088872,
+          16613736,
+          9404728,
+          6898000
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 344,
+        "sampled_darwin_tree_phys_footprint_bytes": 23134880,
+        "sampled_process_tree_peak_rss_bytes": 39665664,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 20021248,
+        "wait4_system_seconds": 1.95,
+        "wait4_user_seconds": 70.74,
+        "wall_seconds": 81.91
+      },
+      "public_acknowledgment": {
+        "admitted": "stage-1",
+        "count": 1
+      }
+    },
+    {
+      "name": "mix-2",
+      "start_utc": "2026-12-04T13:06:21Z",
+      "end_utc": "2026-12-04T13:08:41Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--fixture",
+        "$RUN/trusted/pqmix-fixture",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/stage-1.json",
+        "mix",
+        "$RUN/state",
+        "--stage",
+        "2",
+        "--role",
+        "$RUN/roles/mixer-2"
+      ],
+      "cpu_seconds": 96.913,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          21741928,
+          20808280,
+          16040296,
+          9355600,
+          7307576,
+          6979944
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 517,
+        "sampled_darwin_tree_phys_footprint_bytes": 33522360,
+        "sampled_process_tree_peak_rss_bytes": 44761088,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 23298048,
+        "wait4_system_seconds": 4.134,
+        "wait4_user_seconds": 92.779,
+        "wall_seconds": 139.845
+      }
+    },
+    {
+      "name": "admit-2",
+      "start_utc": "2026-12-04T13:08:41Z",
+      "end_utc": "2026-12-04T13:11:14Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/stage-2.json",
+        "admit-stage",
+        "$RUN/state",
+        "$RUN/state/proposals/stage-2",
+        "--stage",
+        "2"
+      ],
+      "cpu_seconds": 126.12,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          21528936,
+          21283176,
+          16646792,
+          15761768,
+          7913808,
+          6881616,
+          6406456
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 632,
+        "sampled_darwin_tree_phys_footprint_bytes": 28541648,
+        "sampled_process_tree_peak_rss_bytes": 34406400,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 21610496,
+        "wait4_system_seconds": 3.623,
+        "wait4_user_seconds": 122.497,
+        "wall_seconds": 153.206
+      },
+      "public_acknowledgment": {
+        "admitted": "stage-2",
+        "count": 1
+      }
+    },
+    {
+      "name": "quorum-12",
+      "start_utc": "2026-12-04T13:11:14Z",
+      "end_utc": "2026-12-04T13:11:15Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "inspect",
+        "$RUN/state/accepted/stage-2",
+        "--count",
+        "1",
+        "--last-board",
+        "3",
+        "--quorum",
+        "12"
+      ],
+      "cpu_seconds": 0.135,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          25576048,
+          5423608
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 6,
+        "sampled_darwin_tree_phys_footprint_bytes": 26542992,
+        "sampled_process_tree_peak_rss_bytes": 50151424,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2949120,
+        "wait4_system_seconds": 0.087,
+        "wait4_user_seconds": 0.048,
+        "wall_seconds": 1.359
+      }
+    },
+    {
+      "name": "release",
+      "start_utc": "2026-12-04T13:11:15Z",
+      "end_utc": "2026-12-04T13:15:39Z",
+      "argv": [
+        "$RUN/source/run.sh",
+        "kem",
+        "election",
+        "--board",
+        "$RUN/trusted/pqmix-board",
+        "--fixture",
+        "$RUN/trusted/pqmix-fixture",
+        "--opener",
+        "$RUN/trusted/pqmix-kem",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/authority/final.json",
+        "release",
+        "$RUN/state",
+        "--first-trustee",
+        "$RUN/roles/trustee-0",
+        "--second-trustee",
+        "$RUN/roles/trustee-1"
+      ],
+      "cpu_seconds": 197.35,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          20005224,
+          19972456,
+          19906920,
+          19857768,
+          9290064,
+          6963560,
+          5947704,
+          98376
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 1020,
+        "sampled_darwin_tree_phys_footprint_bytes": 24871584,
+        "sampled_process_tree_peak_rss_bytes": 27639808,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 21413888,
+        "wait4_system_seconds": 6.88,
+        "wait4_user_seconds": 190.47,
+        "wall_seconds": 263.206
+      }
+    },
+    {
+      "name": "isolated-verify",
+      "start_utc": "2026-12-04T13:17:43Z",
+      "end_utc": "2026-12-04T13:20:43Z",
+      "argv": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "$RUN/observer/verifier-seatbelt.sb",
+        "/usr/bin/env",
+        "-i",
+        "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+        "$RUN/observer/trusted/pqmix-election",
+        "--board",
+        "$RUN/observer/trusted/pqmix-board",
+        "--opener",
+        "$RUN/observer/trusted/pqmix-kem",
+        "--synthetic-pins",
+        "--pins",
+        "$RUN/observer/authority/final.json",
+        "verify",
+        "$RUN/observer/bundle"
+      ],
+      "cpu_seconds": 129.838,
+      "metrics": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          20021608,
+          19333480,
+          9453904,
+          7700792,
+          6930768,
+          1638688,
+          98376
+        ],
+        "exit": 0,
+        "limit_mib": 2048,
+        "rss_samples": 687,
+        "sampled_darwin_tree_phys_footprint_bytes": 21447304,
+        "sampled_process_tree_peak_rss_bytes": 20119552,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 19496960,
+        "wait4_system_seconds": 4.454,
+        "wait4_user_seconds": 125.384,
+        "wall_seconds": 180.17
+      }
+    }
+  ],
+  "public_artifacts": {
+    "receipts/cast-0.receipt": {
+      "bytes": 2928453834,
+      "sha256": "78aa961e4d8c1a79958a1c1e8e59622e57d570df130c4403da0ce84a0ddd6847"
+    },
+    "receipts/stage-0.proof": {
+      "bytes": 597315850,
+      "sha256": "19a2fd74b8ca83ed7c34e2f3d687d80eb4240d400f134a460a0f01ad686fa1dc"
+    },
+    "receipts/stage-1.proof": {
+      "bytes": 482306570,
+      "sha256": "a1aa3e4435b685583fb58c71779865b2068b4a5e042ea761eac52a22fd6ca1b4"
+    },
+    "receipts/stage-2.proof": {
+      "bytes": 369557450,
+      "sha256": "7758ca2cdc13f1912b432fc8a564236bd5649fc146307e168478055d3315206e"
+    },
+    "public/terminal.pqmx": {
+      "bytes": 5575,
+      "sha256": "88764afe9312ad80e115b4504ae4c2edbf9de3ecc207811ede885dca1b461d8e"
+    }
+  },
+  "release": {
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "quorum": "12",
+    "terminal_root": "84932761d12812495d7389b3ed5e4890da85b451b783f67b23f6056f68f24ade59283e755c7c5795c2546db1dd9e5138"
+  },
+  "isolated_observer": {
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "quorum": "12",
+    "terminal_root": "84932761d12812495d7389b3ed5e4890da85b451b783f67b23f6056f68f24ade59283e755c7c5795c2546db1dd9e5138"
+  },
+  "completed_utc": "2026-12-04T13:21:17Z",
+  "limitations": [
+    "One ballot tests the release gates and tally agreement. There is no nontrivial voter pair at this size and this run proves no anonymity theorem.",
+    "Actual roles share one test host. Role keys, witnesses, secret randomness and private operational logs are absent from this record. A production external authority, distributed custody and secure deletion were outside this experiment.",
+    "This exact run used the represented source snapshot and binaries. Later public-loader-only revisions require separately identified replay.",
+    "The run measured four proofs at N=1. It supplies no full-election timing or memory figure at a larger N, cryptographic strength estimate, or deployment certification."
+  ],
+  "total_public_proof_bytes": 4377633704,
+  "measured_primary_phase_totals": {
+    "wall_seconds_sum": 1406.809,
+    "cpu_seconds_sum": 1098.456,
+    "largest_wait4_maxrss_bytes": 23298048,
+    "largest_sampled_process_tree_rss_bytes": 54788096,
+    "largest_sampled_darwin_tree_phys_footprint_bytes": 33522360
+  }
+}

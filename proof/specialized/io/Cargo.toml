@@ -1,0 +1,22 @@
+[package]
+name = "pqmix-batch-io"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96.0"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../src/batch_io.rs"
+
+[dependencies]
+anyhow = "=1.0.100"
+libc = "=0.2.191"
+pqmix-specialized = { path = ".." }
+pqmix-relation = { path = "../../relation" }
+tempfile = "=3.27.0"
+
+[dev-dependencies]
+ml-kem = { version = "=0.3.4", default-features = false }

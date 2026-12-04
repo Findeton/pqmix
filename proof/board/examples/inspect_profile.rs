@@ -193,7 +193,7 @@ fn main() -> Result<()> {
         .args(["measure", "--rss-limit-mib", "1024"])
         .arg(&resource_file)
         .arg(&observer)
-        .arg("inspect")
+        .args(["--cast-profile", "risc0", "inspect"])
         .arg(&public)
         .arg("--count")
         .arg(args.count.to_string())
@@ -264,7 +264,7 @@ fn main() -> Result<()> {
         "fixture_generation_seconds_excluded":setup_seconds,"host_context_operator_reported":args.host_context,
         "scan_start_unix_seconds":start,"swap_before_generation":before_generation,"swap_before_scan":before_scan,"swap_after_scan":after_scan,
         "file_cache":"unflushed after generation","process_measurement":resources,
-        "scan_command_template":["pqmix-board","inspect","$PUBLIC_FIXTURE","--count",args.count.to_string(),"--phase","chain"],
+        "scan_command_template":["pqmix-board","--cast-profile","risc0","inspect","$PUBLIC_FIXTURE","--count",args.count.to_string(),"--phase","chain"],
         "executed_argv_sha256":argv_sha,"argv_hash_encoding":"UTF-8 compact JSON array before public path substitution",
         "observed_candidate_pins":pins,"external_pins_supplied":false,"verified_receipts":0,
         "observer_binary_sha256":observer_id,"meter_binary_sha256":meter_id,

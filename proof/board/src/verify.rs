@@ -1,5 +1,6 @@
 use crate::board::{eof, exact_file, regular, width, Phase, Snapshot};
 use anyhow::{ensure, Context, Result};
+use pqmix_board::{CastBatch, CastProfile};
 use pqmix_relation::{hash, Hash};
 use serde::Deserialize;
 use sha2::{Digest, Sha384};
@@ -104,6 +105,7 @@ pub(crate) struct Verified<'a> {
     phase: Phase,
 }
 
+#[cfg(test)]
 pub(crate) fn authenticate<'a>(
     snapshot: &'a Snapshot,
     phase: Phase,
@@ -111,14 +113,112 @@ pub(crate) fn authenticate<'a>(
     receipts: &Path,
     verifier: &Path,
 ) -> Result<Verified<'a>> {
+    authenticate_profile(
+        snapshot,
+        phase,
+        pin,
+        receipts,
+        Some(verifier),
+        CastProfile::Risc0,
+        None,
+    )
+}
+
+pub(crate) fn authenticate_profile<'a>(
+    snapshot: &'a Snapshot,
+    phase: Phase,
+    pin: &Hash,
+    receipts: &Path,
+    verifier: Option<&Path>,
+    profile: CastProfile,
+    slots: Option<&Hash>,
+) -> Result<Verified<'a>> {
+    ensure!(
+        !profile.is_legacy() || slots.is_none(),
+        "--slots selects the specialized cast registration"
+    );
     snapshot.require_pin(phase, pin)?;
-    let verifier = trusted_binary(verifier, &snapshot.public, receipts)?;
-    let checker = Receipts {
-        verifier: &verifier,
-        dir: receipts,
-        scratch: tempfile::tempdir()?,
+    let specialized = !profile.is_legacy() && matches!(phase, Phase::Casts | Phase::Chain);
+    if profile.is_batched() {
+        pqmix_board::stage::check_layout(&snapshot.public, receipts, snapshot.count)?;
+    }
+    let mut casts = if specialized {
+        let slots = slots.context(
+            "specialized cast verification requires independently authenticated --slots",
+        )?;
+        Some(CastBatch::open(
+            &snapshot.public,
+            snapshot.count,
+            &snapshot.roster.digest,
+            slots,
+        )?)
+    } else {
+        None
     };
-    snapshot.visit_statements(phase, |name, statement| checker.verify(name, statement))?;
+    let verifier = if !profile.is_batched() && (phase != Phase::Casts || !specialized) {
+        Some(trusted_binary(
+            verifier.context("RISC Zero verification requires --verifier")?,
+            &snapshot.public,
+            receipts,
+        )?)
+    } else {
+        None
+    };
+    let checker = match verifier.as_deref() {
+        Some(v) => Some(Receipts {
+            verifier: v,
+            dir: receipts,
+            scratch: tempfile::tempdir()?,
+        }),
+        None => None,
+    };
+    let mut verify_slot = |name: &str, statement: &[u8]| -> Result<()> {
+        if let (Some(casts), Some(slot)) = (casts.as_mut(), name.strip_prefix("cast-")) {
+            let cast = casts.next(slot.parse()?, statement)?;
+            return cast
+                .verify(regular(&receipts.join(format!("{name}.receipt")))?)
+                .with_context(|| format!("specialized cast proof rejected at slot {slot}"));
+        }
+        checker
+            .as_ref()
+            .context("no legacy verifier for this phase")?
+            .verify(name, statement)
+    };
+    if profile.is_batched() {
+        if matches!(phase, Phase::Casts | Phase::Chain) {
+            snapshot.visit_statements(Phase::Casts, &mut verify_slot)?;
+        }
+        let stages = match phase {
+            Phase::Casts => 0..0,
+            Phase::Chain => 0..3,
+            Phase::Stage(s) => s..s + 1,
+            Phase::Board(_) => anyhow::bail!("a board root cannot certify a stage"),
+        };
+        for s in stages {
+            let before = snapshot.boards[&s].root;
+            let after = snapshot.boards[&(s + 1)].root;
+            let raw = pqmix_specialized::batch::stage_anchor(
+                &snapshot.roster.digest,
+                s,
+                snapshot.count,
+                &before,
+                &after,
+            );
+            let batch = pqmix_board::stage::StrictStage::open(
+                &snapshot.public,
+                snapshot.count,
+                s,
+                &snapshot.roster.digest,
+                Some(&raw),
+            )?;
+            batch.verify(regular(&receipts.join(pqmix_board::stage::proof_name(s)))?)?;
+        }
+    } else {
+        snapshot.visit_statements(phase, &mut verify_slot)?;
+    }
+    if let Some(casts) = casts {
+        casts.finish()?;
+    }
     Ok(Verified { snapshot, phase })
 }
 

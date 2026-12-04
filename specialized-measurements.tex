@@ -1,0 +1,39 @@
+\step{Measured private cast.}
+On a shared Apple M1 Pro with 16 GiB of RAM and macOS 26.6.2, Rust 1.96.0 formed a fresh synthetic ballot and generated its strict 512-repetition proof on one native thread. The authenticated public cache took 0.98 ms. Native ciphertext formation took 0.77 ms. The full command took 117.067 seconds wall, 98.619 seconds of process CPU and 19.89 MiB peak RSS. A separately launched public-only verifier accepted in 56.738 seconds wall, 45.995 seconds of CPU and 18.06 MiB peak RSS. The serialized proof was exactly 2,928,430,154 bytes. The circuit for this roster and ballot emitted 45,751,127 AND gates and 2,384 private inputs. Replaying the same proof through the repository entry point also passed. The one-second native casting target failed. No browser run was measured.
+
+\step{Registry preprocessing.}
+Within one cast-verification pass over the board, the verifier builds one cache for the six registered keys and reuses it for every slot. Structural checks on the public board validate the FIPS key encoding directly. A fresh independent verification process rebuilds the cache from its own trusted pins. The voter's native FIPS encapsulations also do their standard public computations when constructing the ballot.
+
+\step{Measured whole-stage proofs.}
+The following are complete strict arguments, each checked by a separate public verifier. Times include file I/O. The two numbers in each time column are proving and verification, respectively. CPU is user plus system time. MB and GB of proof storage are decimal. Peak RSS is reported separately in MiB.
+\begin{center}
+\begin{tabular}{@{}rrrll@{}}
+\toprule
+Ballots & Stage & Proof (MB) & Wall seconds & CPU seconds\\
+\midrule
+1 & 0 & 597.32 & 20.75 / 9.79 & 17.89 / 8.51\\
+1 & 1 & 482.31 & 16.63 / 8.07 & 14.52 / 6.93\\
+1 & 2 & 369.56 & 13.30 / 5.15 & 11.22 / 5.05\\
+2 & 0 & 1,194.45 & 46.15 / 22.79 & 37.86 / 19.33\\
+2 & 1 & 964.43 & 37.20 / 18.55 & 32.37 / 15.15\\
+2 & 2 & 738.93 & 32.33 / 12.38 & 25.14 / 11.09\\
+\bottomrule
+\end{tabular}
+\end{center}
+The highest peak RSS of these twelve stage processes was 11.23 MiB. The two-ballot stage proofs and their verifications alone took 140.942 seconds of CPU. The private synthetic fixture had already formed the input and output ciphertexts. The older CPU zkVM prover and other research processes were running on the machine. Each reported specialist command used one worker.
+
+\step{Matched CPU budget.}
+The isolated signed STEP/wbraid fixture verified its shuffle proofs and threshold operations with three mixers and three trustees. Three one-thread runs at 1,000 synthetic votes gave a median of 3.745 CPU seconds and 5.470 wall seconds on the same shared machine. The 2-times CPU allowance is 7.490 seconds. A genuine 1,000-input first-stage proof crossed that allowance within its first commitment pass. The controlled run spent about 10.964 CPU seconds in the proof before the cutoff. It had produced no complete argument, so its verifier could not start. Adding verification cannot put this run inside the allowance. The STEP fixture uses single Ristretto ciphertexts and a three-of-three release. It supplies a platform cost comparison rather than equivalence of threat models.
+
+
+\step{Two-ballot public tally.}
+Two valid cast proofs and one proof for each of the three mixes, 8,754,740,914 public proof bytes in all, were replayed for one two-ballot fixture. The pre-opening public verification took 147.942 wall seconds and 125.430 CPU seconds. Only after it passed did the experimenter assemble the separately pinned two-trustee opening archive from privately precomputed fixture openings. A new public-only election verifier rechecked all four phase pins, the five proofs, the quorum and the terminal archive, obtaining $(1,1,0)$. That command made two complete proof passes. It took 384.593 wall seconds and 293.094 CPU seconds, with 21,446,656 bytes of peak process RSS. This fixture's ballots, mix outputs and private witnesses had been created in advance. Independent synthetic pins model the external board authority. A fresh standalone final board verifier checked all five proofs exactly once and recovered the same tally in 184.182 wall seconds and 132.207 CPU seconds, reaching 18,661,376 bytes peak RSS.
+
+\step{Chronological one-ballot election.}
+A separate fresh registration used the default profile. The voter generated a new cast proof, each mixer acted after admission of its predecessor, and the selected trustees released after verification of all three stages. The four actual proofs totalled 4,377,633,704 bytes. A new public observer with operating-system access restrictions verified the released bundle and separately held synthetic pins, and recovered $(1,0,0)$ for trustees 1 and 2. Verification took 180.170 wall seconds and 129.838 CPU seconds, with 19,496,960 bytes peak process RSS. The exercise models external authentication and private role custody on one Mac.
+
+\step{Measured memory at scale.}
+Using genuine synthetic ciphertexts, the independent native check matched all 100,000 first-stage openings with their successors. The released reader uses private immutable, file-backed snapshots for large public boards. The resource experiment called that reader, recomputed both pinned roots, checked header uniqueness, ran the exact in-place digest-routing circuit with the clear Boolean evaluator and private controls, and compared every output. At 1,000 ballots it measured 33,882,112 bytes peak RSS and 0.227 wall seconds. At 100,000 ballots it measured 2,058,420,224 bytes peak RSS and 43.972 wall seconds. Memory grew with the list size. The 100,000-row probe omitted the per-row Boolean opening computation and proof transcripts. A complete large-board prover and verifier were not measured against 4 GB. The earlier heap-backed reader stopped on critical system pressure. Scaling the observed small-board cast and opening circuits with the exact 1,568,929-switch topology projects about 145 TB for all three batch proofs and 438 TB for the casts and batch proofs together, per archival copy. These are derived storage estimates.
+
+\step{Repetition sensitivity.}
+Substituting 1,024 repetitions in the stated encoding formula gives 5,856,860,170 bytes for the measured single-ballot circuit. The 64-repetition circuit evaluations would double, with fixed work and I/O costs measured separately. The strict implementation uses 512 repetitions and the current generic codec caps the count at 768. The 1,024 figure is a storage calculation. The accompanying Rust example \texttt{security\_bounds.rs} reproduces the paper's two finite-query estimates.

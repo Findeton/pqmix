@@ -1,20 +1,19 @@
 # pqmix
 
-pqmix contains two Rust research mixnets for synthetic ballots. The committed-key design wraps each ballot in three ML-KEM-1024 mixer envelopes and uses a two-of-three trustee opening. Its public evidence comprises one cast proof and three mixer-row proofs per ballot. The earlier Ring-LWE program re-encrypts each ballot and uses a separate threshold-opening construction.
+pqmix contains two Rust research mixnets for synthetic ballots. The committed-key design wraps each ballot in three ML-KEM-1024 mixer envelopes and uses a two-of-three trustee opening. A new election publishes one specialized cast proof per ballot and one hidden-permutation proof for each of its three mixers. The earlier Ring-LWE program re-encrypts each ballot and uses a separate threshold-opening construction.
 
 ## ML-KEM election
 
-Use Rust 1.96.0 with Cargo and a system linker. The first build uses the published Cargo locks. The local proving path additionally needs the pinned RISC Zero guest compiler and a trusted native `r0vm`. The transport, private roles, election controller, board observer, proof guest, proof host and diagnostic programs are Rust.
+New synthetic elections use the all-Rust `specialized-batch` profile. A verifier expands the six authenticated public keys once, then checks each vote against a single circuit covering all six ML-KEM-1024 encapsulations, the two-of-three shares and the encrypted ballot. Every mixer proves a complete opening and a private bijection between two pinned ciphertext boards. The first-party prover, public verifier and role controller run on a native CPU with Rust 1.96.0 and the pinned Cargo locks.
 
 ```sh
-./run.sh kem binaries
+./run.sh kem specialized --help
 ./run.sh kem election --help
-./run.sh kem board --help
 ```
 
-The election controller checks the frozen roster and authenticated predecessor before an honest mixer opens any input. Trustees require a verified chain and the authorized quorum-specific terminal digest. The public verifier reconstructs every expected statement and checks the receipts. A synthetic operator can supply local pins for an experiment. Authority over real voter registrations, submission rights and board freezes is an external assumption. [Build the pinned proof implementation](proof/README.md) · [Run the phased election](proof/election/README.md) · [Verify the public board](proof/board/README.md)
+A complete fresh one-thread cast took **117.067 s**, produced a **2.93 GB proof**, and used **19.89 MiB peak RSS**. Independent public verification took **56.738 s**. The mix CPU budget was also exceeded on a 1,000-ballot synthetic board. At 100,000 ballots the board and permutation test reached 2.06 GB peak RSS. The complete 4 GB proof budget remains unverified. [Run a fresh private cast](proof/specialized/README.md) · [Run a complete phased election](proof/election/README.md) · [Measured costs and limits](SPECIALIZED-RESULTS.md)
 
-The paper gives a conditional two-voter swap theorem. The adversary may control every other voter, two of three mixers and one trustee after independent honest key generation. Applying that theorem to the particular RISC Zero receipts still requires a quantum proof of simulation and extraction that covers receipt metadata. The local prover’s exact execution counters can depend on a private predecessor index. The private proving host, disk access and one-use state belong inside the honest mixer’s trust boundary. [Design](DESIGN.md) · [Paper (PDF)](pqmix-kem.pdf) · [Paper source](pqmix-kem.tex) · [Protocol conformance](PROTOCOL-CONFORMANCE.md) · [Measurement record](KEM-RESULTS.md) · [Model reviews](KEM-REVIEWS.md)
+The specialized paper gives quantum random-oracle bounds for knowledge soundness and proof-transcript privacy, and a conditional two-voter anonymity theorem allowing all other voters, two mixers and one trustee to collude. The assumptions include honest independent key generation, an authenticated nonforking board, a private single-use honest mixer and the stated encryption and hashing assumptions. The research result supplies no concrete election security level. The earlier zkVM and specialized-cast/zkVM-row profiles remain available under their own pinned policies. [Specialized paper (PDF)](pqmix-specialized.pdf) · [Formal supplement](SPECIALIZED-PROOF-ANALYSIS.md) · [Design](DESIGN.md) · [Earlier zkVM paper](pqmix-kem.pdf) · [Review record](KEM-REVIEWS.md)
 
 ### Quick transport and terminal check
 

@@ -1,0 +1,190 @@
+{
+  "experiment": "Independent single-pass public verification of a retained synthetic two-ballot election using the final native Rust verifier",
+  "started_utc": "2026-12-04T13:11:33.218647+00:00",
+  "finished_utc": "2026-12-04T13:14:37.676012+00:00",
+  "machine": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "kernel": "25.6.0"
+  },
+  "registered_policy": "specialized-batch (default)",
+  "registered_synthetic_pins": {
+    "authority": "synthetic-self-pinned",
+    "count": 2,
+    "roster": "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+    "slots": "4f0d28db5f015ba4253495dcc63eb56a2cf16ed8fc6b0a7e30a380b303e25c7b2f43846ee3f963c3de64083a5cb16e05",
+    "cast_profile": "specialized-batch",
+    "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+    "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+    "casts": "5bf73517191d152a1b5f6c7c6d43313a96be2b2c816c1e4dbcb05de5bbf91ee909da5ba033b8503d2f72dbbef2c1e82d",
+    "stages": [
+      "de4f02091536e23742ce8bb8e3d8928733fdef14261733ccfb3e090d67935c1fd7a1b9a8b53c9643e359b7e9d53974a8",
+      "9dc3ea3d030a768cea72eaed56d823935d449f9d141db653fbc548c285a98db2e802b64024766dee756f2cae13ae5f0a",
+      "70ee9b0b3fde8fc6e8888ba70a4cdb3952aa30e5aedd8893a0020f50e00cfd9f9fdb32fdc4cc6aebe2b15578bc234433"
+    ],
+    "roots": [
+      "9ecadc91ede7e677f6d6a6a174ddac3dbc154fd02472216570cee0eb9b880620bb71f85da6a4fcf572d22dab05d335db",
+      "234969ea47be16f513d534c46089fc338cb6a9f07c40a4899e95c1db8e625cc5b9fa5c03b5ccb819dab36e0386f4b413",
+      "75ac63cb8f8c18c1da119a031103418e519a3033d695d7dcd35e5a6df105da4bc705aa546007c58ff0567d53a2243cf2",
+      "b6dec9da7130887f5f340a536cfe08dfa8562d61af48d83e14cdf605a6cea25b634e11b8c6eb4ed46e6c8b6c32b83e66"
+    ],
+    "chain": "6f144afac5c07726752ab12e5daa24d1f06c4f8194aa551eba7d29499e998e87865657c44c5edde6892ec29c63c8fec6",
+    "quorum": "12",
+    "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616"
+  },
+  "pre_opening_pin_file_sha256": "d3f45a5c5769192f2d871042b57a8bbb989575dd3d577b2eb9101562ef1b2c29",
+  "command": [
+    "pqmix-tools",
+    "measure",
+    "--rss-limit-mib",
+    "3900",
+    "$REPORT",
+    "pqmix-board",
+    "verify-tally",
+    "$PUBLIC",
+    "$RECEIPTS",
+    "--count",
+    "2",
+    "--roster",
+    "$ROSTER",
+    "--slots",
+    "$SLOTS",
+    "--cast-circuit",
+    "$CAST_CIRCUIT",
+    "--batch-circuit",
+    "$BATCH_CIRCUIT",
+    "--anchor",
+    "$CHAIN",
+    "--terminal",
+    "$PUBLIC/terminal.pqmx",
+    "--terminal-root",
+    "$TERMINAL_ROOT",
+    "--opener",
+    "$PQMIX_KEM"
+  ],
+  "run_priority": "nice -n 10",
+  "binaries_sha256_before_and_after": {
+    "pqmix-board": "bf9966322d11f87334dd9d2ad04ad638247eeb249c56acbc5ec3dde92650f09a",
+    "pqmix-election": "2da5241bf21fdbfab15092bf308ce5bd6ba2fbf7aa54cee33a0f4e9ef4d947e1",
+    "pqmix-kem": "6e5b93130c8fad7da6279c44ec8fd84b48590b11a2ed4e4124d6db2acfced39c",
+    "pqmix-tools": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50"
+  },
+  "source_sha256": {
+    "proof/board/src/board.rs": "712689636840a5218aa8d07fc3453459d96fd204148fe7135d95c05ac99f0032",
+    "proof/board/src/main.rs": "cfa146e29919d9f5cb1176569af5bd87afd700731bcea43be310fab59c29d304",
+    "proof/board/src/lib.rs": "8bab66e108cc27edc100bd0ce6cef08658206fa46dbc069d026230d53c15cb0d",
+    "proof/board/src/stage.rs": "64d91971e14a06b9d41342c9e976fad887b8205e1056eda7205c7e284ebda33a",
+    "proof/board/src/verify.rs": "47ca3376f00cae7ac3f0382dd579406e0d1747648357b4d0aae75fbf618c0462",
+    "proof/board/Cargo.lock": "7ee6c75c041dc366a36e303f1a2adad42569977c020135de208509c717209656",
+    "proof/election/src/pins.rs": "a1c7d6ceb423f3c66cc96465f8ce6973e437368a3ed10860529be150350859cd",
+    "proof/specialized/src/batch_io.rs": "8f4525a2c8abf0dccb49e8e2d12597d035b426cacff78271ba005c2312ba6bdc",
+    "proof/specialized/io/src/storage.rs": "4ecf48263a830cfe2e13d787f992baa6dc7160aae121ebb594c8ce86efc3e8de",
+    "proof/specialized/io/Cargo.lock": "9ba56faa3d5898dad771c914d62177f7b7f4f330ab251cadfeca45791d58097b",
+    "kem/Cargo.lock": "08d9a8816277a0c4fe65cdf379a15a546c8923f8982cd47b4ee3797f2e5fdb82",
+    "proof/tools/Cargo.lock": "342acfb39bafab02557d492229decf2f766644e61d6d46f670c77c91807aecac"
+  },
+  "public_input_files": {
+    "public/board-0.bin": {
+      "bytes": 20088,
+      "sha256": "94ddefe959f58c3c9441fadda44aaad7ae6400d0c79807d5cf6f174e8637ea6f"
+    },
+    "public/board-1.bin": {
+      "bytes": 16800,
+      "sha256": "158ee010b36f014959ec53a5492a8e92a57389303a4be1cba8928a5fc3430e8f"
+    },
+    "public/board-2.bin": {
+      "bytes": 13512,
+      "sha256": "2537eb2f860f27be60ad2e75a9cdeb0e93214eedcf88f122e2b1ec06b852c86a"
+    },
+    "public/board-3.bin": {
+      "bytes": 10224,
+      "sha256": "8a22f1f0c4e802a775766bbd6e0b4d70c321590fde79d991d86f1f42bdb0de5c"
+    },
+    "public/cast-0.journal": {
+      "bytes": 173,
+      "sha256": "f1684224acdcdc07faaeb0d41502fd61921be29303bdddbe09b799337a5d6873"
+    },
+    "public/cast-1.journal": {
+      "bytes": 173,
+      "sha256": "811c2a87b3f9630bbdef9d9970efed18bde6dde801176ec2ce69c8ec952f5a72"
+    },
+    "public/credentials.bin": {
+      "bytes": 64,
+      "sha256": "70f04595090174133223122817c11576ccc274eab3ed7856a352c2ef0435c78c"
+    },
+    "public/keys.bin": {
+      "bytes": 9408,
+      "sha256": "b32b195ac9f37d707e39105573863f03830a6c61860743927b6184dded73e30e"
+    },
+    "public/session.bin": {
+      "bytes": 32,
+      "sha256": "352afe186c2cfc135861b1926b5947ba5f58334493b5a0055d93a80504d63d05"
+    },
+    "public/tag-commitments.bin": {
+      "bytes": 144,
+      "sha256": "5919937b6d0bd5dfb03140d499ffd3c606872c733fcc3a23d467b3ba2a129b57"
+    },
+    "receipts/cast-0.receipt": {
+      "bytes": 2928462602,
+      "sha256": "09528dc1048436612c40d4af72c8c76b51c35a1b9f548dedcfae6d8fb15c932a"
+    },
+    "receipts/cast-1.receipt": {
+      "bytes": 2928462602,
+      "sha256": "cf26f35a8248f756914eab16ba81ec646a09d099398e595b0573891c213cb84c"
+    },
+    "receipts/stage-0.proof": {
+      "bytes": 1194451274,
+      "sha256": "4d624f8c6f0132f84c17049d7a4d76b38905abbd333653bb6a1430d8760c9e4c"
+    },
+    "receipts/stage-1.proof": {
+      "bytes": 964429962,
+      "sha256": "776b4e4ff7cef01586afb842bbd6ee3abff4568b1a87464d2af6bc086f737935"
+    },
+    "receipts/stage-2.proof": {
+      "bytes": 738934474,
+      "sha256": "2d29c4b30def662c352afd39c4a63c99d36ee78cd5d21b34fb0b3934800ac5b3"
+    },
+    "public/terminal.pqmx": {
+      "bytes": 10815,
+      "sha256": "879a8ba09965c07d25f9308885a9ed6fd34d170ece67d596861823a3dc5e72e5"
+    }
+  },
+  "verified": {
+    "cast_arguments": 2,
+    "whole_stage_arguments": 3,
+    "repetitions_per_argument": 512,
+    "quorum_archive": true,
+    "trustee_openings": 4,
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "quorum": "12",
+    "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616",
+    "board_acknowledgement": "scope=tally count=2 phase=chain receipt_verification=pass"
+  },
+  "resources": {
+    "darwin_per_process_lifetime_peak_bytes": [
+      19710312
+    ],
+    "exit": 0,
+    "limit_mib": 3900,
+    "rss_samples": 693,
+    "sampled_darwin_tree_phys_footprint_bytes": 18497896,
+    "sampled_process_tree_peak_rss_bytes": 18661376,
+    "sampling_errors": [],
+    "sleep_between_samples_seconds": 0.2,
+    "stopped_for_memory": false,
+    "wait4_maxrss_bytes": 18661376,
+    "wait4_system_seconds": 4.464,
+    "wait4_user_seconds": 127.743,
+    "wall_seconds": 184.182
+  },
+  "scope": [
+    "The input hashes were checked before the timed command. This was a local warm-storage replay on a shared machine.",
+    "The separately retained synthetic pins were also compared with every field derived by a fresh election inspector. The measured command checked each public proof once and then checked the selected pair of trustee openings.",
+    "The file-backed snapshot threshold is 16 MiB per ciphertext list. Both lists at this size use the small owned-memory path. This run measures two ballots. The archive was assembled from a diagnostic synthetic fixture.",
+    "Proof acceptance is evidence for this execution. It does not establish quantum soundness or end-to-end voter anonymity."
+  ]
+}

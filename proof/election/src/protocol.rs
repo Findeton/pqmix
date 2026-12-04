@@ -12,12 +12,13 @@ use std::process::{Command, Stdio};
 pub const TERMINAL: &str = "terminal.pqmx";
 pub struct PublicTools {
     pub board: PathBuf,
-    pub host: PathBuf,
+    pub host: Option<PathBuf>,
 }
 pub struct Proving {
     pub fixture: PathBuf,
     pub live: Option<(PathBuf, PathBuf)>,
     pub cache: Option<PathBuf>,
+    pub cache_only: bool,
 }
 pub fn quiet(c: &mut Command) -> Result<()> {
     let status = c
@@ -52,11 +53,21 @@ pub fn adopt(state: &Path, registration: &Path, p: &Pins) -> Result<Value> {
         p.verify_registration(&target.join("public"))?;
         crate::lifecycle::install_identities(state, &target.join("public"))?;
         mark(&state.join("control/count"), p.count.to_string().as_bytes())?;
+        mark(
+            &state.join("control/cast-profile"),
+            p.local_record().as_bytes(),
+        )?;
         publish(&target, &state.join("registered"))?;
         Ok(serde_json::json!({"registration":"accepted","count":p.count}))
     })
 }
-pub fn register(state: &Path, roles: &Path, n: u32, fixture: &Path) -> Result<Value> {
+pub fn register(
+    state: &Path,
+    roles: &Path,
+    n: u32,
+    fixture: &Path,
+    profile: pqmix_board::CastProfile,
+) -> Result<Value> {
     pins::sane_count(n)?;
     let role_root = crate::lifecycle::absolute_new(roles)?;
     let state_path = crate::lifecycle::absolute_new(state)?;
@@ -78,7 +89,11 @@ pub fn register(state: &Path, roles: &Path, n: u32, fixture: &Path) -> Result<Va
                 .arg(&reg),
         )?;
         reg_copy(&reg, &staged.join("public"), n)?;
-        let initial = pins::candidate(None, &staged.join("public"), n, None, None)?;
+        let initial = pins::candidate(None, &staged.join("public"), n, None, None, profile)?;
+        mark(
+            &state.join("control/cast-profile"),
+            initial.local_record().as_bytes(),
+        )?;
         crate::lifecycle::label(state, &staged.join("public"), &role_root)?;
         mark(&state.join("control/count"), n.to_string().as_bytes())?;
         publish(&staged, &state.join("registered"))?;
@@ -98,6 +113,19 @@ pub fn count(state: &Path) -> Result<u32> {
     let n = std::str::from_utf8(&raw)?.parse()?;
     pins::sane_count(n)?;
     Ok(n)
+}
+fn require_registered_profile(state: &Path, p: &Pins) -> Result<()> {
+    p.require_profile(p.cast_profile)?;
+    let record = state.join("control/cast-profile");
+    match std::fs::symlink_metadata(&record) {
+        Ok(_) => ensure!(
+            bytes(&record, 256)? == p.local_record().as_bytes(),
+            "registered cast profile differs"
+        ),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && p.cast_profile.is_legacy() => (),
+        Err(e) => return Err(e.into()),
+    }
+    Ok(())
 }
 pub fn name(level: u8) -> String {
     if level == 0 {
@@ -133,7 +161,7 @@ fn base(state: &Path, dest: &Path, p: &Pins, last: Option<u8>) -> Result<()> {
     if let Some(k) = last {
         let prior = accepted(state, k);
         for level in 0..=k {
-            phase_copy(&prior, dest, level, p.count)?;
+            phase_copy(&prior, dest, level, p)?;
         }
     }
     Ok(())
@@ -153,6 +181,39 @@ fn certify_generated(
     let source = sources.join("public");
     let public = dest.join("public");
     limit_copy(&source, &public, &format!("board-{level}.bin"), p.count)?;
+    if p.cast_profile.is_batched() && level > 0 {
+        let stage = level - 1;
+        let batch = pqmix_board::stage::StrictStage::open(
+            &public,
+            p.count,
+            stage,
+            &pins::digest(&p.roster)?,
+            None,
+        )?;
+        let name = pqmix_board::stage::proof_name(stage);
+        let destination = dest.join("receipts").join(&name);
+        if let Some(cache) = local.cache.as_ref() {
+            let cached = cache.join(&name);
+            match std::fs::symlink_metadata(&cached) {
+                Ok(_) => {
+                    let len = batch.proof_len()?;
+                    return copy(&cached, &destination, len, len);
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => (),
+                Err(err) => return Err(err.into()),
+            }
+        }
+        ensure!(!local.cache_only, "required whole-stage argument is absent");
+        let mut out = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&destination)?;
+        // The native private staging directory supplies the openings and permutation to the whole-stage prover.
+        // The public bundle receives the successor board and the single proof.
+        return batch.prove(&sources.join("private"), &mut out);
+    }
+    let mut casts = special_batch(&public, level, p)?;
     for i in 0..p.count {
         let stem = stem(level, i);
         let filename = format!("{stem}.journal");
@@ -163,10 +224,19 @@ fn certify_generated(
             .cache
             .as_ref()
             .map(|d| d.join(format!("{stem}.receipt")));
+        let cast = casts
+            .as_mut()
+            .map(|batch| batch.next(i, &exact(&journal, 173)?))
+            .transpose()?;
         let supplied = match cached {
             Some(path) => match std::fs::symlink_metadata(&path) {
                 Ok(_) => {
-                    copy(&path, &receipt, 1, 256 * 1024 * 1024)?;
+                    if let Some(cast) = cast.as_ref() {
+                        let len = cast.proof_len()?;
+                        copy(&path, &receipt, len, len)?;
+                    } else {
+                        copy(&path, &receipt, 1, 256 * 1024 * 1024)?;
+                    }
                     true
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
@@ -174,13 +244,38 @@ fn certify_generated(
             },
             None => false,
         };
+        if let Some(cast) = cast {
+            if !supplied {
+                ensure!(
+                    !local.cache_only,
+                    "required specialized cast argument is absent"
+                );
+                let witness = exact(
+                    &sources.join("private").join(format!("{stem}.witness")),
+                    cast.witness_len(),
+                )?;
+                let mut out = OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .mode(0o600)
+                    .open(&receipt)?;
+                cast.prove(&witness, &mut out)?;
+                out.sync_all()?;
+            }
+            // The independently launched board verifier checks every cast against its frozen board.
+            continue;
+        }
+        let host = tools
+            .host
+            .as_deref()
+            .context("RISC Zero proof verifier required")?;
         if !supplied {
             let (guest, r0vm) = local
                 .live
                 .as_ref()
                 .context("required cache receipt is absent")?;
             quiet(
-                Command::new(&tools.host)
+                Command::new(host)
                     .arg("prove")
                     .arg(guest)
                     .arg(sources.join("private").join(format!("{stem}.witness")))
@@ -191,8 +286,11 @@ fn certify_generated(
         }
         // The receipt's source changes no verifier condition. The independent
         // board pass below re-derives all public statements from board bytes.
-        pins::receipt_ok(&tools.host, &journal, &receipt)?;
+        pins::receipt_ok(host, &journal, &receipt)?;
         regular(&receipt)?.sync_all()?;
+    }
+    if let Some(casts) = casts {
+        casts.finish()?;
     }
     Ok(())
 }
@@ -203,7 +301,7 @@ pub(crate) fn after_verified_predecessor<T>(
     s: u8,
     open: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
-    pins::prefix(&tools.board, &tools.host, bundle, p, s)?;
+    pins::prefix(&tools.board, tools.host.as_deref(), bundle, p, s)?;
     open()
 }
 pub fn propose(
@@ -214,6 +312,7 @@ pub fn propose(
     role: Option<(u8, &Path)>,
     choices: Option<&Path>,
 ) -> Result<Value> {
+    require_registered_profile(state, p)?;
     let level = role.map_or(0, |(s, _)| s + 1);
     let dst = state.join("proposals").join(name(level));
     let authorized_root = role
@@ -281,8 +380,15 @@ pub fn propose(
                     p.count,
                     Some(level),
                     None,
+                    p.cast_profile,
                 )?;
-                pins::audited(&tools.board, &tools.host, &bundle, &candidate, Some(level))?;
+                pins::audited(
+                    &tools.board,
+                    tools.host.as_deref(),
+                    &bundle,
+                    &candidate,
+                    Some(level),
+                )?;
                 if let Some((_, r)) = role {
                     retire_mixer(r)?;
                 }
@@ -305,6 +411,7 @@ pub fn admit(
     p: &Pins,
     tools: &PublicTools,
 ) -> Result<Value> {
+    require_registered_profile(state, p)?;
     let dst = accepted(state, level);
     // Missing or rejected submitted records are visible to their submitter;
     // a frozen candidate's failed admission permanently consumes this session.
@@ -320,10 +427,10 @@ pub fn admit(
             let tmp = scratch(state)?;
             let bundle = tmp.path().join("frozen");
             base(state, &bundle, p, level.checked_sub(1))?;
-            phase_copy(source, &bundle, level, p.count)?;
-            pins::prefix(&tools.board, &tools.host, &bundle, p, level)?;
+            phase_copy(source, &bundle, level, p)?;
+            pins::prefix(&tools.board, tools.host.as_deref(), &bundle, p, level)?;
             if level == 3 {
-                pins::audited(&tools.board, &tools.host, &bundle, p, None)?;
+                pins::audited(&tools.board, tools.host.as_deref(), &bundle, p, None)?;
             }
             publish(&bundle, &dst)?;
             Ok(json!({"admitted":name(level),"count":p.count}))
@@ -338,6 +445,7 @@ pub fn release(
     opener: &Path,
     roles: [&Path; 2],
 ) -> Result<Value> {
+    require_registered_profile(state, p)?;
     let q = pins::pair(pins::value(&p.quorum)?)?;
     let expected = pins::digest(pins::value(&p.terminal_root)?)?;
     let dst = state.join("released");
@@ -349,8 +457,8 @@ pub fn release(
             let tmp = scratch(state)?;
             let bundle = tmp.path().join("complete");
             base(state, &bundle, p, Some(3))?;
-            pins::prefix(&tools.board, &tools.host, &bundle, p, 3)?;
-            pins::audited(&tools.board, &tools.host, &bundle, p, None)?;
+            pins::prefix(&tools.board, tools.host.as_deref(), &bundle, p, 3)?;
+            pins::audited(&tools.board, tools.host.as_deref(), &bundle, p, None)?;
             let public = bundle.join("public");
             let h = pins::header(&public, p)?;
             let board = public.join("board-3.bin");
@@ -405,8 +513,14 @@ pub fn release(
                 Ok(opening)
             })?;
             out.sync_all()?;
-            let independent =
-                pins::tally(&tools.board, &tools.host, opener, &bundle, &terminal, p)?;
+            let independent = pins::tally(
+                &tools.board,
+                tools.host.as_deref(),
+                opener,
+                &bundle,
+                &terminal,
+                p,
+            )?;
             let direct = verify_terminal(regular(&terminal)?, &expected)?;
             ensure!(
                 serde_json::to_value(direct.counts)? == independent["counts"],
@@ -426,10 +540,10 @@ pub fn release(
 pub fn verify(data: &Path, p: &Pins, tools: &PublicTools, opener: &Path) -> Result<Value> {
     pins::value(&p.quorum)?;
     pins::value(&p.terminal_root)?;
-    pins::prefix(&tools.board, &tools.host, data, p, 3)?;
+    pins::prefix(&tools.board, tools.host.as_deref(), data, p, 3)?;
     pins::tally(
         &tools.board,
-        &tools.host,
+        tools.host.as_deref(),
         opener,
         data,
         &data.join("public").join(TERMINAL),

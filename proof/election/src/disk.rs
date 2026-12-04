@@ -49,10 +49,45 @@ pub fn mark(path: &Path, content: &[u8]) -> Result<()> {
     f.sync_all()?;
     sync_dir(path.parent().context("marker parent")?)
 }
+// APFS can snapshot the opened source into a new inode without duplicating a multi-GB proof.
+#[cfg(target_os = "macos")]
+fn clone_snapshot(source: &File, target: &Path, expected: u64) -> Result<bool> {
+    use std::ffi::CString;
+    use std::os::{fd::AsRawFd, unix::ffi::OsStrExt};
+    let directory = File::open(target.parent().context("proof snapshot parent")?)?;
+    let child = CString::new(
+        target
+            .file_name()
+            .context("proof snapshot basename")?
+            .as_bytes(),
+    )?;
+    // Both descriptors remain open, the terminal filename has no slash, and an existing target is never overwritten.
+    if unsafe { libc::fclonefileat(source.as_raw_fd(), directory.as_raw_fd(), child.as_ptr(), 0) }
+        != 0
+    {
+        let err = io::Error::last_os_error();
+        if err.raw_os_error() == Some(libc::EEXIST) {
+            return Err(err.into());
+        }
+        return Ok(false);
+    }
+    let cloned = regular(target)?;
+    ensure!(
+        cloned.metadata()?.len() == expected,
+        "source changed during copy-on-write snapshot"
+    );
+    cloned.set_permissions(fs::Permissions::from_mode(0o600))?;
+    cloned.sync_all()?;
+    Ok(true)
+}
 pub fn copy(src: &Path, dst: &Path, min: u64, max: u64) -> Result<()> {
     let f = regular(src)?;
     let len = f.metadata()?.len();
     ensure!((min..=max).contains(&len), "input outside bounds");
+    #[cfg(target_os = "macos")]
+    if len >= 1 << 20 && clone_snapshot(&f, dst, len)? {
+        return Ok(());
+    }
     let mut out = OpenOptions::new()
         .create_new(true)
         .write(true)
@@ -104,16 +139,67 @@ pub fn stem(phase: u8, i: u32) -> String {
         format!("row-{}-{i}", phase - 1)
     }
 }
-pub fn phase_copy(src: &Path, dst: &Path, phase: u8, n: u32) -> Result<()> {
+pub fn special_batch(
+    public: &Path,
+    phase: u8,
+    p: &crate::pins::Pins,
+) -> Result<Option<pqmix_board::CastBatch>> {
+    if phase != 0 || p.cast_profile.is_legacy() {
+        return Ok(None);
+    }
+    p.require_profile(p.cast_profile)?;
+    Ok(Some(pqmix_board::CastBatch::open(
+        public,
+        p.count,
+        &crate::pins::digest(&p.roster)?,
+        &crate::pins::digest(&p.slots)?,
+    )?))
+}
+pub fn phase_copy(src: &Path, dst: &Path, phase: u8, p: &crate::pins::Pins) -> Result<()> {
+    let n = p.count;
     let (sp, sr) = (src.join("public"), src.join("receipts"));
     real_dir(&sp)?;
     real_dir(&sr)?;
     let (dp, dr) = (dst.join("public"), dst.join("receipts"));
+    if p.cast_profile.is_batched() {
+        pqmix_board::stage::check_layout(&sp, &sr, n)?;
+    }
     limit_copy(&sp, &dp, &format!("board-{phase}.bin"), n)?;
+    if p.cast_profile.is_batched() && phase > 0 {
+        let stage = phase - 1;
+        let batch = pqmix_board::stage::StrictStage::open(
+            &dp,
+            n,
+            stage,
+            &crate::pins::digest(&p.roster)?,
+            None,
+        )?;
+        let raw = batch.raw_anchor();
+        let expected = p.cast_profile.phase_pin(&format!("stage{stage}"), &raw);
+        ensure!(
+            expected == crate::pins::digest(crate::pins::value(&p.stages[stage as usize])?)?,
+            "submitted whole-stage snapshot differs from authenticated anchor"
+        );
+        let len = batch.proof_len()?;
+        let name = pqmix_board::stage::proof_name(stage);
+        return copy(&sr.join(&name), &dr.join(&name), len, len);
+    }
+    let mut casts = special_batch(&dp, phase, p)?;
     for i in 0..n {
         let s = stem(phase, i);
         limit_copy(&sp, &dp, &format!("{s}.journal"), n)?;
-        limit_copy(&sr, &dr, &format!("{s}.receipt"), n)?;
+        let receipt = format!("{s}.receipt");
+        if let Some(casts) = casts.as_mut() {
+            let journal = exact(&dp.join(format!("{s}.journal")), 173)?;
+            let cast = casts.next(i, &journal)?;
+            let len = cast.proof_len()?;
+            copy(&sr.join(&receipt), &dr.join(&receipt), len, len)?;
+        } else {
+            limit_copy(&sr, &dr, &receipt, n)?;
+        }
+    }
+    if let Some(casts) = casts {
+        casts.finish()?;
     }
     Ok(())
 }

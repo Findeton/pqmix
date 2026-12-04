@@ -1,0 +1,294 @@
+{
+  "date_utc": "2026-12-04",
+  "machine": "Apple M1 Pro, 16 GiB, macOS 26.6.2, Rust 1.96.0 release",
+  "profile": "specialized-batch",
+  "strict_repetitions_per_proof": 512,
+  "fixture": "pqmix-fixture board 2 NEW_DIR used a fresh private OS-random master and precomputed all four boards, private witnesses and potential trustee openings. Replays of the published commands sample new keys and proof randomness.",
+  "authority": "Synthetic fixture. The observer retained and independently recomputed public registration, roster and positional Merkle pins outside the candidate bundle.",
+  "sequence": [
+    "Fixed the two cast wires and four ordered public boards in one synthetic fixture",
+    "Generated two strict cast proofs for the corresponding existing local voter witnesses and reused the three existing strict whole-stage proofs for exactly those boards",
+    "Required complete five-proof public chain verification before accessing either selected fixture opening list",
+    "Published the terminal archive containing only the selected two openings per row, with quorum 12",
+    "Ran the final external-pin election verifier in a fresh public-only process"
+  ],
+  "metrics_scope": "Each Rust cryptographic worker uses one native thread. The host had concurrent synthetic work, including zkVM proving. Darwin wait4 RSS, sampled process tree RSS and physical footprint retain their OS meanings.",
+  "registration_and_phase_pins": {
+    "authority": "synthetic-self-pinned",
+    "count": 2,
+    "roster": "19e17138508e32d7cdf638f9c566d933511db9fd55a7a447736bdc657db160ff66ce16c3fdf2958c5c7c1a4c4b85e8f2",
+    "slots": "4f0d28db5f015ba4253495dcc63eb56a2cf16ed8fc6b0a7e30a380b303e25c7b2f43846ee3f963c3de64083a5cb16e05",
+    "cast_profile": "specialized-batch",
+    "cast_circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+    "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+    "casts": "5bf73517191d152a1b5f6c7c6d43313a96be2b2c816c1e4dbcb05de5bbf91ee909da5ba033b8503d2f72dbbef2c1e82d",
+    "stages": [
+      "de4f02091536e23742ce8bb8e3d8928733fdef14261733ccfb3e090d67935c1fd7a1b9a8b53c9643e359b7e9d53974a8",
+      "9dc3ea3d030a768cea72eaed56d823935d449f9d141db653fbc548c285a98db2e802b64024766dee756f2cae13ae5f0a",
+      "70ee9b0b3fde8fc6e8888ba70a4cdb3952aa30e5aedd8893a0020f50e00cfd9f9fdb32fdc4cc6aebe2b15578bc234433"
+    ],
+    "roots": [
+      "9ecadc91ede7e677f6d6a6a174ddac3dbc154fd02472216570cee0eb9b880620bb71f85da6a4fcf572d22dab05d335db",
+      "234969ea47be16f513d534c46089fc338cb6a9f07c40a4899e95c1db8e625cc5b9fa5c03b5ccb819dab36e0386f4b413",
+      "75ac63cb8f8c18c1da119a031103418e519a3033d695d7dcd35e5a6df105da4bc705aa546007c58ff0567d53a2243cf2",
+      "b6dec9da7130887f5f340a536cfe08dfa8562d61af48d83e14cdf605a6cea25b634e11b8c6eb4ed46e6c8b6c32b83e66"
+    ],
+    "chain": "6f144afac5c07726752ab12e5daa24d1f06c4f8194aa551eba7d29499e998e87865657c44c5edde6892ec29c63c8fec6",
+    "quorum": "12",
+    "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616"
+  },
+  "software_sha256": {
+    "pqmix-election": "e9eec082dc109ef92b3cd43503633044e3435c49c1ae1d9d49365ffa05a03246",
+    "pqmix-board": "c721f85600d47860fe9a303a6f6e628cc8129cbbcf6bb226e5cbbd1f521ca880",
+    "pqmix-kem": "6e5b93130c8fad7da6279c44ec8fd84b48590b11a2ed4e4124d6db2acfced39c",
+    "pqmix-tools": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+    "replay_specialized": "a0e64bc595f658dbdaf53b18746907d4a05353b07cd6fca779e8e8fe6208e1d1",
+    "pqmix-specialized": "f2b8d8499ee79d8dedf5f701e98dc0afb9bd977d8140ad0eb84ec45a8e08b4a6"
+  },
+  "cast_proving": [
+    {
+      "result": {
+        "circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+        "count": 2,
+        "journal_sha384": "7249b724c9b010f16f24504dfb675fc150bade1723628e62dc6302f5ad679c4020eca8c7e0655231c2ceccd4bcd9f7ca",
+        "operation": "precomputed_fixture_cast",
+        "proving_seconds": 99.962778208,
+        "slot": 0,
+        "statement": "22dd86cfddcf0baa49cc4dc8160e83497c47155786bb4bc79da9cf07651b2c626394658b183d697d12b5c79d25fb9413",
+        "stats": {
+          "ands": 45751634,
+          "inputs": 2384,
+          "nots": 9445051,
+          "proof_bytes": 2928462602,
+          "repetitions": 512,
+          "xors": 190049460
+        },
+        "threads": 1,
+        "total_seconds": 99.987232083,
+        "wire_sha384": "5c056d43aa468d9653bc7e97bd25a3a932280c553173ef815b484a9386803dd646b96092d3980a7b032c54cd9b6b30fc"
+      },
+      "measurement": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          19202408
+        ],
+        "exit": 0,
+        "limit_mib": 3900,
+        "rss_samples": 429,
+        "sampled_darwin_tree_phys_footprint_bytes": 19202408,
+        "sampled_process_tree_peak_rss_bytes": 22364160,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 22364160,
+        "wait4_system_seconds": 2.288,
+        "wait4_user_seconds": 86.277,
+        "wall_seconds": 99.995
+      }
+    },
+    {
+      "result": {
+        "circuit": "e63a74eb5a75884da9e3a6d0936b2ca8490b65c62b840545d496b3c06481e80a2ee43bffc20a69db764b32b9b72fbe09",
+        "count": 2,
+        "journal_sha384": "9332bd5fe1ee72564349b9b28331b8a61a8c8a61a768d6c9c05e563a90f84f14d66125b5b76a4c00678904d07a32f819",
+        "operation": "precomputed_fixture_cast",
+        "proving_seconds": 110.963708917,
+        "slot": 1,
+        "statement": "f00099df13d2ef95c472cf3cd1ef552765314e686f0cfa91d573f13a3eeccaf14ee787c777abe91f5d101fb4a07ef446",
+        "stats": {
+          "ands": 45751634,
+          "inputs": 2384,
+          "nots": 9445041,
+          "proof_bytes": 2928462602,
+          "repetitions": 512,
+          "xors": 190049460
+        },
+        "threads": 1,
+        "total_seconds": 111.001494,
+        "wire_sha384": "6c39db8eb7407b097458bbee80120ae50ab08c320f2c45dca2733b1dcbed51e9f8b79ebb46f8fa53a1c95992c12738b1"
+      },
+      "measurement": {
+        "darwin_per_process_lifetime_peak_bytes": [
+          19513704
+        ],
+        "exit": 0,
+        "limit_mib": 3900,
+        "rss_samples": 447,
+        "sampled_darwin_tree_phys_footprint_bytes": 19513704,
+        "sampled_process_tree_peak_rss_bytes": 19841024,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 19841024,
+        "wait4_system_seconds": 2.88,
+        "wait4_user_seconds": 87.882,
+        "wall_seconds": 111.009
+      }
+    }
+  ],
+  "total_bytes_in_five_proof_files": 8754740914,
+  "public_files": {
+    "public/board-0.bin": {
+      "bytes": 20088,
+      "sha256": "94ddefe959f58c3c9441fadda44aaad7ae6400d0c79807d5cf6f174e8637ea6f"
+    },
+    "public/board-1.bin": {
+      "bytes": 16800,
+      "sha256": "158ee010b36f014959ec53a5492a8e92a57389303a4be1cba8928a5fc3430e8f"
+    },
+    "public/board-2.bin": {
+      "bytes": 13512,
+      "sha256": "2537eb2f860f27be60ad2e75a9cdeb0e93214eedcf88f122e2b1ec06b852c86a"
+    },
+    "public/board-3.bin": {
+      "bytes": 10224,
+      "sha256": "8a22f1f0c4e802a775766bbd6e0b4d70c321590fde79d991d86f1f42bdb0de5c"
+    },
+    "public/cast-0.journal": {
+      "bytes": 173,
+      "sha256": "f1684224acdcdc07faaeb0d41502fd61921be29303bdddbe09b799337a5d6873"
+    },
+    "public/cast-1.journal": {
+      "bytes": 173,
+      "sha256": "811c2a87b3f9630bbdef9d9970efed18bde6dde801176ec2ce69c8ec952f5a72"
+    },
+    "public/credentials.bin": {
+      "bytes": 64,
+      "sha256": "70f04595090174133223122817c11576ccc274eab3ed7856a352c2ef0435c78c"
+    },
+    "public/keys.bin": {
+      "bytes": 9408,
+      "sha256": "b32b195ac9f37d707e39105573863f03830a6c61860743927b6184dded73e30e"
+    },
+    "public/session.bin": {
+      "bytes": 32,
+      "sha256": "352afe186c2cfc135861b1926b5947ba5f58334493b5a0055d93a80504d63d05"
+    },
+    "public/tag-commitments.bin": {
+      "bytes": 144,
+      "sha256": "5919937b6d0bd5dfb03140d499ffd3c606872c733fcc3a23d467b3ba2a129b57"
+    },
+    "receipts/cast-0.receipt": {
+      "bytes": 2928462602,
+      "sha256": "09528dc1048436612c40d4af72c8c76b51c35a1b9f548dedcfae6d8fb15c932a",
+      "proof_encoding": "PQMB3FS1",
+      "repetitions": 512,
+      "statement_sha384": "22dd86cfddcf0baa49cc4dc8160e83497c47155786bb4bc79da9cf07651b2c626394658b183d697d12b5c79d25fb9413"
+    },
+    "receipts/cast-1.receipt": {
+      "bytes": 2928462602,
+      "sha256": "cf26f35a8248f756914eab16ba81ec646a09d099398e595b0573891c213cb84c",
+      "proof_encoding": "PQMB3FS1",
+      "repetitions": 512,
+      "statement_sha384": "f00099df13d2ef95c472cf3cd1ef552765314e686f0cfa91d573f13a3eeccaf14ee787c777abe91f5d101fb4a07ef446"
+    },
+    "receipts/stage-0.proof": {
+      "bytes": 1194451274,
+      "sha256": "4d624f8c6f0132f84c17049d7a4d76b38905abbd333653bb6a1430d8760c9e4c",
+      "proof_encoding": "PQMB3FS1",
+      "repetitions": 512,
+      "statement_sha384": "a40eade0945ac91c6a5b1abf41aa6b6cb67e034d5f9ba8838dc02be1fa74a7295ac3ce767117411f3edb9399695fa4cf"
+    },
+    "receipts/stage-1.proof": {
+      "bytes": 964429962,
+      "sha256": "776b4e4ff7cef01586afb842bbd6ee3abff4568b1a87464d2af6bc086f737935",
+      "proof_encoding": "PQMB3FS1",
+      "repetitions": 512,
+      "statement_sha384": "0851f7fd23dd756542790dff878b945f1d91bfb1065fa20c8fd293c2be27e5c226badd5d23987f6e938b0be2db351efd"
+    },
+    "receipts/stage-2.proof": {
+      "bytes": 738934474,
+      "sha256": "2d29c4b30def662c352afd39c4a63c99d36ee78cd5d21b34fb0b3934800ac5b3",
+      "proof_encoding": "PQMB3FS1",
+      "repetitions": 512,
+      "statement_sha384": "c1e5562cd6d6ad34e24907d1486f7f84f518786fb8c11bc350aa717f3d419c5bce5be98da5d1c62d9f60af9489b3e795"
+    },
+    "public/terminal.pqmx": {
+      "bytes": 10815,
+      "sha256": "879a8ba09965c07d25f9308885a9ed6fd34d170ece67d596861823a3dc5e72e5"
+    }
+  },
+  "pre_opening_chain": {
+    "command": "pqmix-board --cast-profile specialized-batch verify-chain PUBLIC RECEIPTS --count 2 --roster ROSTER --slots SLOTS --cast-circuit CAST_CIRCUIT --batch-circuit BATCH_CIRCUIT --anchor CHAIN",
+    "stdout": "scope=chain count=2 phase=chain receipt_verification=pass",
+    "measurement": {
+      "darwin_per_process_lifetime_peak_bytes": [
+        21053800
+      ],
+      "exit": 0,
+      "limit_mib": 3900,
+      "rss_samples": 604,
+      "sampled_darwin_tree_phys_footprint_bytes": 21053800,
+      "sampled_process_tree_peak_rss_bytes": 20955136,
+      "sampling_errors": [],
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 20955136,
+      "wait4_system_seconds": 2.832,
+      "wait4_user_seconds": 122.598,
+      "wall_seconds": 147.942
+    }
+  },
+  "terminal_packaging": {
+    "count": 2,
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "operation": "precomputed_fixture_terminal",
+    "quorum": "12",
+    "terminal_openings": "verified",
+    "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616"
+  },
+  "standalone_terminal_verifier": {
+    "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616",
+    "ballots": 2,
+    "quorum": "12",
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "terminal_openings": "verified",
+    "cast_proofs_verified": false,
+    "shuffle_proofs_verified": false
+  },
+  "final_full_audit": {
+    "started_utc": "2026-12-04T12:52:04.228534+00:00",
+    "command": "pqmix-election --synthetic-pins --pins OUTSIDE_RETAINED_PINS --board TRUSTED_BOARD --opener TRUSTED_KEM verify BUNDLE",
+    "purpose": "Verified both the individual phase prefix and the complete chain with the terminal opening. Each of the five proof files is verified twice in this whole-command timing.",
+    "stdout": {
+      "counts": [
+        1,
+        1,
+        0
+      ],
+      "quorum": "12",
+      "terminal_root": "91916b4ac298e1888be8d0e76ae1d2349858801e05ed6932eb3ae373eb36d5d6318715de856f7742ea73dc897fc5b616"
+    },
+    "measurement": {
+      "darwin_per_process_lifetime_peak_bytes": [
+        25444712,
+        19579240,
+        7700792,
+        7618896,
+        6914384,
+        1605920
+      ],
+      "exit": 0,
+      "limit_mib": 3900,
+      "rss_samples": 1470,
+      "sampled_darwin_tree_phys_footprint_bytes": 26788488,
+      "sampled_process_tree_peak_rss_bytes": 22085632,
+      "sampling_errors": [],
+      "sleep_between_samples_seconds": 0.2,
+      "stopped_for_memory": false,
+      "wait4_maxrss_bytes": 21446656,
+      "wait4_system_seconds": 8.667,
+      "wait4_user_seconds": 284.427,
+      "wall_seconds": 384.593
+    }
+  },
+  "coverage": "Fixed two-ballot public consistency. An estimate for a 100,000-ballot proof workload, verifier soundness against quantum adversaries and malicious-participant voter anonymity each require separate evidence.",
+  "file_fingerprints": "SHA-256 over every complete public file. The five actual proof header digests and repetition counts were checked against their separate proving statements. The three stage file hashes also matched the original prover inventory."
+}

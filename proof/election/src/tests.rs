@@ -52,7 +52,15 @@ fn store() -> Store {
         }
     }
     lifecycle::label(&state, &public, &roles).unwrap();
-    let pins = pins::candidate(None, &public, 1, None, None).unwrap();
+    let pins = pins::candidate(
+        None,
+        &public,
+        1,
+        None,
+        None,
+        pqmix_board::CastProfile::Risc0,
+    )
+    .unwrap();
     Store {
         tmp,
         state,
@@ -63,7 +71,7 @@ fn store() -> Store {
 fn private_tools() -> protocol::PublicTools {
     protocol::PublicTools {
         board: PathBuf::from("/no-trusted-board-in-this-negative-test"),
-        host: PathBuf::from("/no-verifier-in-this-negative-test"),
+        host: Some(PathBuf::from("/no-verifier-in-this-negative-test")),
     }
 }
 #[test]
@@ -137,6 +145,7 @@ fn consumed_root_precedes_snapshot_and_no_private_operation_after_rejection() {
         fixture: PathBuf::from("/unreachable-role-operation"),
         live: None,
         cache: None,
+        cache_only: false,
     };
     assert!(protocol::propose(
         &s.state,
@@ -237,4 +246,97 @@ fn explicit_stop_at_idle_prefix_retires_keys_and_preserves_public_history() {
     assert!(!s.roles.join("trustee-2/seed.bin").exists());
     assert_eq!(fs::read(public).unwrap(), initial);
     assert!(disk::transaction(&s.state, "later", || Ok(())).is_err());
+}
+
+#[test]
+fn retained_profile_and_source_pin_reject_downgrade_before_state_transition() {
+    use pqmix_board::CastProfile;
+    let mut s = store();
+    assert!(!serde_json::to_value(&s.pins)
+        .unwrap()
+        .as_object()
+        .unwrap()
+        .contains_key("cast_profile"));
+    assert!(s.pins.require_profile(CastProfile::Specialized).is_err());
+    let original = s.pins.clone();
+    s.pins.cast_profile = CastProfile::Specialized;
+    assert!(s.pins.require_profile(CastProfile::Specialized).is_err());
+    s.pins.cast_circuit = Some("00".repeat(48));
+    assert!(s.pins.require_profile(CastProfile::Specialized).is_err());
+    s.pins.cast_circuit = CastProfile::Specialized.circuit_pin();
+    s.pins.require_profile(CastProfile::Specialized).unwrap();
+    s.pins
+        .verify_registration(&s.state.join("registered/public"))
+        .unwrap();
+    assert!(s.pins.require_profile(CastProfile::Risc0).is_err());
+    disk::mark(
+        &s.state.join("control/cast-profile"),
+        s.pins.local_record().as_bytes(),
+    )
+    .unwrap();
+    let unrelated = s.tmp.path().join("absent-proposal");
+    let err = protocol::admit(&s.state, &unrelated, 0, &original, &private_tools()).unwrap_err();
+    assert!(err.to_string().contains("registered cast profile"));
+    assert!(!s.state.join("control/in-flight").exists());
+}
+
+#[test]
+fn full_profile_cannot_change_to_hybrid_or_legacy_after_registration() {
+    use pqmix_board::CastProfile;
+    let s = store();
+    let mut full = s.pins.clone();
+    full.cast_profile = CastProfile::SpecializedBatch;
+    full.cast_circuit = full.cast_profile.circuit_pin();
+    assert!(full.require_profile(full.cast_profile).is_err());
+    full.batch_circuit = full.cast_profile.batch_pin();
+    full.require_profile(full.cast_profile).unwrap();
+    disk::mark(
+        &s.state.join("control/cast-profile"),
+        full.local_record().as_bytes(),
+    )
+    .unwrap();
+    for policy in [CastProfile::Specialized, CastProfile::Risc0] {
+        let mut changed = s.pins.clone();
+        changed.cast_profile = policy;
+        changed.cast_circuit = policy.circuit_pin();
+        let error = protocol::admit(
+            &s.state,
+            &s.tmp.path().join("unopened"),
+            0,
+            &changed,
+            &private_tools(),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("registered cast profile"));
+        assert!(!s.state.join("control/in-flight").exists());
+    }
+}
+
+#[test]
+fn large_public_proof_snapshots_have_independent_inodes_and_contents() {
+    use std::io::{Read, Write};
+    use std::os::unix::fs::MetadataExt;
+    let tmp = tempfile::tempdir().unwrap();
+    let source = tmp.path().join("submitted");
+    let dest = tmp.path().join("frozen");
+    let data = vec![0x5a; 1 << 20];
+    fs::write(&source, &data).unwrap();
+    disk::copy(&source, &dest, data.len() as u64, data.len() as u64).unwrap();
+    assert_ne!(
+        fs::metadata(&source).unwrap().ino(),
+        fs::metadata(&dest).unwrap().ino()
+    );
+    fs::OpenOptions::new()
+        .write(true)
+        .open(&source)
+        .unwrap()
+        .write_all(&[0x2b])
+        .unwrap();
+    let mut first = [0; 1];
+    disk::regular(&dest)
+        .unwrap()
+        .read_exact(&mut first)
+        .unwrap();
+    assert_eq!(first, [0x5a]);
+    assert!(disk::copy(&source, &dest, data.len() as u64, data.len() as u64).is_err());
 }

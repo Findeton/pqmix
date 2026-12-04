@@ -46,6 +46,12 @@ const PROGRAMS: &[Program] = &[
         cargo_args: &[],
     },
     Program {
+        command: "specialized",
+        manifest: "proof/specialized",
+        binary: "pqmix-specialized",
+        cargo_args: &[],
+    },
+    Program {
         command: "tools",
         manifest: "proof/tools",
         binary: "pqmix-tools",
@@ -109,6 +115,7 @@ fn usage() {
   ./run.sh kem board [arguments]       independent public board and receipt verifier
   ./run.sh kem tools [arguments]       build or measure the pinned proof implementation
   ./run.sh kem proof [arguments]       local zkVM host
+  ./run.sh kem specialized --help      specialized cast and whole-stage Boolean proofs
   ./run.sh kem fixture [arguments]     private synthetic role and test operations
   ./run.sh kem trace [arguments]       public-seed execution diagnostics"
     );

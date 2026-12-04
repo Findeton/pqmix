@@ -1,0 +1,1337 @@
+{
+  "scope": "Synthetic stage-0 budget study on 2026-12-04 UTC. The 1,000-ballot production prover hit its declared CPU limit. The 100,000-ballot tests execute public freeze and the in-place route only. Neither count produced a full receipt in this experiment.",
+  "machine": "Apple M1 Pro, 8 CPU cores, 16 GiB, macOS 26.6.2, local Rust 1.96.0 release. The circuit and native transport each use one worker. The optional memory-pressure monitor is separate. A legacy proof and other stated runs shared the machine. Compilation is outside timings.",
+  "programs": {
+    "build": "From a newly created owner-only WORK outside the checkout, run cargo +1.96.0 build --release --locked --manifest-path $REPO/proof/specialized-bench/Cargo.toml and repeat for $REPO/proof/tools/Cargo.toml with CARGO_TARGET_DIR=$WORK/target. BENCH and METER denote their release executables. Each run gives its exact command argv with those paths abbreviated.",
+    "bench": "proof/specialized-bench",
+    "meter": "proof/tools",
+    "meter_sha256": "4cd77282c043bcd1f0cafb882e1dc43d1c12bf2b0b06d05b0f656216d8992c50",
+    "batch_circuit_id": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+    "network_and_route_bodies_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+    "final_production_bench_sha256": "0d9ee8148bb5999559a2b9a2b9c9d0aa7d268eb82041237ed6a3858224025c25",
+    "final_production_source_sha256": {
+      "src/main.rs": "259796a23550618de9a78d8ee2fc2a00b989cfc239410dfd655baaa88865c948",
+      "src/fixture.rs": "f886a19be96cc4daab23dbe7ee44e80b6932011892c03dc2992c17a360007ba7",
+      "src/storage.rs": "2125884f95b76ed5c301a6edc75d26d51775ffbde69a60b9d2144e20892cebd3",
+      "src/pressure.rs": "c75cea7a85733090c0bb74bed80934891d32705caa73230f9587ed1b389d9d1a",
+      "build.rs": "b039561ae2551264cfe6fa2377fad2bf509655fa6da9476edf28390246f9379f",
+      "Cargo.toml": "e8b08906f7b0cf0e0cf7834dbd1a28919e110caaa5e80fa81a76c5cfc535ea46",
+      "Cargo.lock": "b0c31d5325cc96f2f4985cae95cb27f16d1b3a3fbe467902a4bde6f3efc200a4",
+      "../specialized/src/batch_io.rs": "8f4525a2c8abf0dccb49e8e2d12597d035b426cacff78271ba005c2312ba6bdc",
+      "../specialized/io/src/storage.rs": "4ecf48263a830cfe2e13d787f992baa6dc7160aae121ebb594c8ce86efc3e8de",
+      "../specialized/src/batch.rs": "f0512971ef52e78742628c1f4e72e75d17f7e7a05be53d1413db0d5a3c197cc3"
+    },
+    "digest_coverage": "Final production capture/route commands. Earlier prepare, cutoff and mapping runs predate the benchmark-only integration edits. Their production circuit ID and private route source digest remain unchanged."
+  },
+  "fixture": "Fresh OS entropy, six ML-KEM-1024 keys, public slot-modulo-three synthetic vote pattern, genuine transport ciphertexts and shuffled successors. Each row is independently decapsulated, both commitment and GCM tag checked, and matched to one unique successor. Roster and stage pins belong to the synthetic fixture. No cast or shuffle proofs during fixture generation.",
+  "cpu": {
+    "status": "Measured lower bound for stage 0 alone",
+    "step_source": "evidence/kem/specialized-step-baseline.json",
+    "step_n1000_medians": {
+      "wall_s": 5.47,
+      "cpu_s": 3.745,
+      "peak_rss_bytes": 18038784,
+      "wall_range_s": [
+        4.277,
+        10.546
+      ]
+    },
+    "step_coverage": "Single-thread signed in-memory STEP/wbraid 3-of-3 election with DKG, cast encryption and proof checks, three shuffles with two other verifiers each, checked decryption factors and tally. pqmix has a different wire, proof system and trustee quorum.",
+    "two_times_step_median_cpu_s": 7.49,
+    "prover_cpu_s_after_first_commit_began": 10.964382,
+    "observed": "wait4 reported SIGXCPU (-24), shell 152. The 256 MiB file-size cap did not trigger. No output receipt, verification or full throughput. Actual production argument::prove with 512 repetitions and batch::predicate got an authentic compact witness. The timer starts after native witness preparation and omits the CLI preliminary public shape pass."
+  },
+  "memory": {
+    "measurement": "wait4_maxrss_bytes is Darwin lifetime maximum RSS of the command. Sampled physical footprint and process-tree RSS are distinct OS counters. Very short commands can finish between monitor samples; use wait4 for lifetime peak RSS.",
+    "guards": "3814 MiB sampled process-tree ceiling. At N=100000 a separate 250 ms guard exits on critical global pressure or failure reading its level. The first historical ordinary run grouped the two reasons under one diagnostic.",
+    "scope": "Freeze checks predecessor/successor bytes and both stored public pins. Route retains those public bytes, creates private digest and actual switch wires, evaluates the original in-place Waksman definitions through a visibility-only shim and matches every routed digest. Per-row Boolean opening/SHA and complete proof transcript generation and verification are omitted.",
+    "ordinary": "Owned-Vec capture at N=100000 stopped with exit 75. The 3814 MiB process-tree guard was not hit. Its incomplete result neither proves nor disproves the maximum-size memory budget.",
+    "experimental": "mapped-* map the research fixture's own owner-only original files read-only. Caller-enforced immutability is required. The 1000/100000 matched results are distinct from the production snapshot implementation.",
+    "production": "production-* call pqmix_batch_io::BatchPublic::read and freeze with the synthetic pins. The exact public-byte backing selected by the implementation is reported in each record. The final input validation omits duplicate hash work. Neither the small nor large partial run measures complete prover RAM."
+  },
+  "disk": {
+    "status": "Derived from measured strict one/two-row receipts and the fixed-512 serialization. The actual large boards' per-row AND counts can differ under public constant folding.",
+    "n": 100000,
+    "S": 1568929,
+    "strict_proof_wire_bytes": "205450 + 64*(512*n + S + total_ANDs). The input term comprises 512 opening bits per row and S hidden switch bits. The opaque digest route emitted 384 ANDs per switch.",
+    "shape": "S = n*ceil(log2(n)) - 2^ceil(log2(n)) + 1. Estimate full-size ANDs for each stage by multiplying the observed per-row non-routing ANDs by n and adding 384*S.",
+    "native_fixture_boards_bytes": 1844400000,
+    "native_fixture_compact_private_bytes": 11600000,
+    "unconditional_per_stage_input_only_lower_bound_bytes": 3377416906,
+    "full_input_count_plus_measured_route_ands_bytes": 41935416010,
+    "observed_cast_bytes": 2928430154,
+    "projected_all_cast_bytes": 292843015400000,
+    "reference_projections": [
+      {
+        "size": 1,
+        "stage_ands": [
+          9329346,
+          7532298,
+          5770587
+        ],
+        "actual_receipt_bytes": [
+          597316362,
+          482305290,
+          369555786
+        ],
+        "per_row_excluding_switches": [
+          9329346,
+          7532298,
+          5770587
+        ],
+        "projected_bytes_each_stage": [
+          59749749816010,
+          48248642616010,
+          36973692216010
+        ],
+        "projected_n_cast_proofs_plus_three_stage_proofs_bytes": 437815100048030
+      },
+      {
+        "size": 2,
+        "stage_ands": [
+          18659066,
+          15064983,
+          11541616
+        ],
+        "actual_receipt_bytes": [
+          1194451274,
+          964429962,
+          738934474
+        ],
+        "per_row_excluding_switches": [
+          9329341,
+          7532299.5,
+          5770616
+        ],
+        "projected_bytes_each_stage": [
+          59749717816010,
+          48248652216010,
+          36973877816010
+        ],
+        "projected_n_cast_proofs_plus_three_stage_proofs_bytes": 437815263248030
+      }
+    ],
+    "archive_scope": "A single retained copy of each cast argument and one for each of three batch stages. Excludes public boards, temporary space, terminal records, board history, replicated receipts and backups. Decimal bytes.",
+    "evidence": [
+      "evidence/kem/specialized-batch-measurements.json",
+      "evidence/kem/specialized-cast-benchmark.json"
+    ],
+    "native_fixture_other_fixed_bytes": 9684
+  },
+  "host_headroom_before_final": "4-second preflight: kernel level 1 on both observations, 47% then 44% free reported by memory_pressure, zero swap-out and 2,686,976 bytes swap-in. Free disk reported 5.7 GiB. Both large production inputs used descriptor-captured private COW snapshots.",
+  "verified_summary": {
+    "n1000_production_freeze_rss_bytes": 21069824,
+    "n100000_production_freeze_rss_bytes": 903921664,
+    "n1000_production_freeze_route_rss_bytes": 33882112,
+    "n100000_production_freeze_route_rss_bytes": 2058420224,
+    "large_native_independent_openings": 100000,
+    "large_measured_waksman_switches": 1568929,
+    "full_1000_or_100000_proof_verified_here": false,
+    "flat_RAM_demonstrated": false
+  },
+  "public_files_sha256": {
+    "1": {
+      "READY": {
+        "bytes": 4,
+        "sha256": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d"
+      },
+      "synthetic-pins.bin": {
+        "bytes": 96,
+        "sha256": "fc4a518974e3fd63ebf706f2c88f9e28e57eabc7e3502b91688e3a99e4aecf8b"
+      },
+      "public/session.bin": {
+        "bytes": 32,
+        "sha256": "448ba433b4b4e7acd7551bb523ec42cb5a0e62983b8e9e32f630be4c7d64fa19"
+      },
+      "public/keys.bin": {
+        "bytes": 9408,
+        "sha256": "237f004a6ef0dae309c646cdf42bc41ef474daddbec15813b81116b18bfeff9c"
+      },
+      "public/tag-commitments.bin": {
+        "bytes": 144,
+        "sha256": "14243a4cddd1bff6c31d0d5b51f2707a5cf7cff94675aef831450f4b4bbc4d3b"
+      },
+      "public/board-0.bin": {
+        "bytes": 10044,
+        "sha256": "4b7d2bedc638855c347d094475811a9fa5c6b378769465ae5f9dd1c57411535e"
+      },
+      "public/board-1.bin": {
+        "bytes": 8400,
+        "sha256": "cd7aea463563f2a7acd3dd83cd5aa00596effd25eba8abbfee8a6b0c09d6f977"
+      }
+    },
+    "2": {
+      "READY": {
+        "bytes": 4,
+        "sha256": "433ebf5bc03dffa38536673207a21281612cef5faa9bc7a4d5b9be2fdb12cf1a"
+      },
+      "synthetic-pins.bin": {
+        "bytes": 96,
+        "sha256": "e6250abf56b7e31e73df73c3ca65dc3f5696253bc9b3ce764b87b2bbb7ad2573"
+      },
+      "public/session.bin": {
+        "bytes": 32,
+        "sha256": "28717764b23edcdc7d1797da3ce234932bba1f755df5b6d6ff90c0b5238c6cc2"
+      },
+      "public/keys.bin": {
+        "bytes": 9408,
+        "sha256": "a39bf6a1cbafbc11fb702a7af99e5ec107799e1c289c918e71ed20bb068f8ec8"
+      },
+      "public/tag-commitments.bin": {
+        "bytes": 144,
+        "sha256": "4863926d4c1c7155fcbec9b4ff0787749c10e907753b1a36c01842afb66e3706"
+      },
+      "public/board-0.bin": {
+        "bytes": 20088,
+        "sha256": "c941b181de658574c2627ba3f6a25f2a2cc97257d397fc7512c7af87197e508f"
+      },
+      "public/board-1.bin": {
+        "bytes": 16800,
+        "sha256": "bd1baede348b51e081a6bcde89674a796f5b18cadb8e6fda00654bfedcb25e56"
+      }
+    },
+    "1000": {
+      "READY": {
+        "bytes": 4,
+        "sha256": "8549f74839c782d601ccfea475c38557ac3b37875c1dd38d80bcadffc0a90494"
+      },
+      "synthetic-pins.bin": {
+        "bytes": 96,
+        "sha256": "968946391f38742eead420e6f48246ea46694ebe44f265b0b44afc973192d112"
+      },
+      "public/session.bin": {
+        "bytes": 32,
+        "sha256": "e30c3b3c9bd0ba549706d96308a0e5c6ce364738a762997c57489bff6470709d"
+      },
+      "public/keys.bin": {
+        "bytes": 9408,
+        "sha256": "04227686648a9ddee989b727dbb4a3c440fc7c15140f4c67341feb8e7668be32"
+      },
+      "public/tag-commitments.bin": {
+        "bytes": 144,
+        "sha256": "a469b738e7ac66b51867a20b00f91fcb6886cbff475536fa323ea26739bdbe16"
+      },
+      "public/board-0.bin": {
+        "bytes": 10044000,
+        "sha256": "e1c048b33c0a297003f6863b3893ddd177e1eadb9667e8ab868096e82410b926"
+      },
+      "public/board-1.bin": {
+        "bytes": 8400000,
+        "sha256": "ecc7ca6f63b7a3e215363361a52f356f67488a9094b257f85cb97d69a81d4bf6"
+      }
+    },
+    "100000": {
+      "READY": {
+        "bytes": 4,
+        "sha256": "b6f54d6d00b160ef946114b90c9f61182f61e2fbc9eef90d11932a2c00633a0a"
+      },
+      "synthetic-pins.bin": {
+        "bytes": 96,
+        "sha256": "c6be6a156d71487bcc2a3f8c0f2567b35712dd4f51df000e997066fdcf9c6ad6"
+      },
+      "public/session.bin": {
+        "bytes": 32,
+        "sha256": "36075d3605fb4e6ac7eb0a8d7ac21d83ac609504b882309c7626f7b0e3206261"
+      },
+      "public/keys.bin": {
+        "bytes": 9408,
+        "sha256": "ea1896ff99de6f4d0a38edc8d9545f05607a86e3b0c445ed5bc5a487631ec29b"
+      },
+      "public/tag-commitments.bin": {
+        "bytes": 144,
+        "sha256": "c6deb418259ec1397d2528f8b59c50c7c401c326ba455162782fbccd6dd0c8b8"
+      },
+      "public/board-0.bin": {
+        "bytes": 1004400000,
+        "sha256": "3eeecea00cd10d6d9a7da6fb5c71bcd170e108c629b9528be90df348a14550cc"
+      },
+      "public/board-1.bin": {
+        "bytes": 840000000,
+        "sha256": "8cc8d90a91dcf0b7556685ab3f25b9bca36f5cdbac76cf5d6ef636a35fdd4b58"
+      }
+    }
+  },
+  "runs": {
+    "n1-prepare": {
+      "program": [
+        {
+          "anchor": "fa91374c94d81cb7db3f1c6ab3095a953d3b8dc24a75d5b9f510146e307ca978ddace360b8a85bbe0636b8c8a3a5d37c",
+          "batch_proof_verified": false,
+          "board_bytes": 18444,
+          "cast_proofs_verified": false,
+          "count": 1,
+          "matches_after_independent_decapsulation": 1,
+          "phase": "genuine_native_fixture",
+          "predecessor_root": "8118e87a1cd7f550fb7634a8a5e874539ac493424468c24b99957955bff0b9708ee9ec40b292ac5ce879b1ec9e2504ba",
+          "private_compact_bytes": 116,
+          "roster": "180a41a1d81751e08dc11d86b077e0f93d0ba189c8116f90b5b7d6fbf6375bb6489de196f67a0915436ee4e244a4af83",
+          "source": "fresh OS randomness, synthetic public slot modulo three labels, native write_cast + mix",
+          "stage": 0,
+          "successor_root": "f3fb8406935e5cf181083c69e7b707e429685caadda765c85893a567bcbf45155910afb0751a8969534599dd9dc7b5f6",
+          "widths": [
+            10044,
+            8400
+          ]
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1-prepare.json",
+          "$BENCH",
+          "prepare",
+          "1",
+          "$WORK/n1"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          98376
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 2,
+        "sampled_darwin_tree_phys_footprint_bytes": 81992,
+        "sampled_process_tree_peak_rss_bytes": 32768,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2621440,
+        "wait4_system_seconds": 0.005,
+        "wait4_user_seconds": 0.003,
+        "wall_seconds": 0.335
+      }
+    },
+    "n1-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.000068458,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 0,
+          "count": 1,
+          "digest_wire_bytes": 12288,
+          "freeze_seconds": 0.000511541,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "retained_board_bytes": 18444,
+          "route_ands": 0,
+          "route_seconds": 0.000002125,
+          "route_xors": 0,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "1f6a98c936958a05e4114db58739e3fa526cfe9f92bd3226b818f305315f968ea77e68d724993752742517cb26e86e78",
+          "strict_proof_disk_lower_bound_from_routing_and_real_inputs_bytes": 238218,
+          "switches": 0
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1-route.json",
+          "$BENCH",
+          "route",
+          "$WORK/n1"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 0,
+        "sampled_process_tree_peak_rss_bytes": 1277952,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 1933312,
+        "wait4_system_seconds": 0.002,
+        "wait4_user_seconds": 0.001,
+        "wall_seconds": 0.005
+      }
+    },
+    "n1-shape": {
+      "program": [
+        {
+          "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "count": 1,
+          "full_clear_relation": true,
+          "gates": {
+            "ands": 9329341,
+            "inputs": 512,
+            "nots": 917937,
+            "xors": 44125992
+          },
+          "phase": "clear_shape",
+          "repetitions": 512,
+          "stage": 0,
+          "statement": "1f6a98c936958a05e4114db58739e3fa526cfe9f92bd3226b818f305315f968ea77e68d724993752742517cb26e86e78",
+          "strict_verification": false,
+          "strict_wire_bytes": 597316042,
+          "switches": 0
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1-shape.json",
+          "$BENCH",
+          "shape",
+          "$WORK/n1"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          3735888
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 3735888,
+        "sampled_process_tree_peak_rss_bytes": 2211840,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 6897664,
+        "wait4_system_seconds": 0.002,
+        "wait4_user_seconds": 0.15,
+        "wall_seconds": 0.161
+      }
+    },
+    "n1000-mapped-freeze": {
+      "program": [
+        {
+          "count": 1000,
+          "freeze_seconds": 0.145180083,
+          "phase": "production_frozen_stage",
+          "public_board_backing": "private_read_only_mmap",
+          "retained_board_bytes": 18444000,
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f",
+          "strict_verification": false
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-mapped-freeze.json",
+          "$BENCH",
+          "mapped-freeze",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1130808
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 1130808,
+        "sampled_process_tree_peak_rss_bytes": 196608,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 20758528,
+        "wait4_system_seconds": 0.011,
+        "wait4_user_seconds": 0.056,
+        "wall_seconds": 0.152
+      }
+    },
+    "n1000-mapped-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.004906375,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 287264,
+          "count": 1000,
+          "digest_wire_bytes": 12288000,
+          "freeze_seconds": 0.060064375,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backing": "private_read_only_mmap",
+          "retained_board_bytes": 18444000,
+          "route_ands": 3447168,
+          "route_seconds": 0.033883541,
+          "route_xors": 10341504,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 33547978,
+          "switches": 8977,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 254166730
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-mapped-route.json",
+          "$BENCH",
+          "mapped-route",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1409360
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 1409360,
+        "sampled_process_tree_peak_rss_bytes": 1359872,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 33751040,
+        "wait4_system_seconds": 0.007,
+        "wait4_user_seconds": 0.103,
+        "wall_seconds": 0.126
+      }
+    },
+    "n1000-prepare": {
+      "program": [
+        {
+          "anchor": "f477ae2470d465e25d444aae91bb0dd21dd6ce2060acaa6382f1526455789e241f263ed594b44cc060bb87ad392b47f6",
+          "batch_proof_verified": false,
+          "board_bytes": 18444000,
+          "cast_proofs_verified": false,
+          "count": 1000,
+          "matches_after_independent_decapsulation": 1000,
+          "phase": "genuine_native_fixture",
+          "predecessor_root": "ecd706694393cc9ffb5403a7cbe1fcba17ea472590b19114d9f14464fc9ceae40e81f06798e023f011fa3248f07ff229",
+          "private_compact_bytes": 116000,
+          "roster": "e71b7a570e046476da7371212e3a695db9ed026f25af4dd85daadc33be8ddc61c5b6b2af5773df2ab0f125fac8c0eb50",
+          "source": "fresh OS randomness, synthetic public slot modulo three labels, native write_cast + mix",
+          "stage": 0,
+          "successor_root": "d48a0aac03cbc9e6c134261af114f4e25e703194ceaeb5334577e85cd6dc1c826f1ddcf9b2ca882ceca8fcb29dc13705",
+          "widths": [
+            10044,
+            8400
+          ]
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-prepare.json",
+          "$BENCH",
+          "prepare",
+          "1000",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          2539832
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 6,
+        "sampled_darwin_tree_phys_footprint_bytes": 2539832,
+        "sampled_process_tree_peak_rss_bytes": 3375104,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 3473408,
+        "wait4_system_seconds": 0.036,
+        "wait4_user_seconds": 1.03,
+        "wall_seconds": 1.402
+      }
+    },
+    "n1000-production-freeze-final": {
+      "program": [
+        {
+          "count": 1000,
+          "freeze_seconds": 0.160858375,
+          "phase": "production_immutable_loader_and_freeze",
+          "public_board_backings": [
+            "small_owned_bytes",
+            "small_owned_bytes"
+          ],
+          "retained_board_bytes": 18444000,
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f",
+          "strict_verification": false
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-production-freeze-final.json",
+          "$BENCH",
+          "production-freeze",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          19595576
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 19595576,
+        "sampled_process_tree_peak_rss_bytes": 114688,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 21069824,
+        "wait4_system_seconds": 0.014,
+        "wait4_user_seconds": 0.064,
+        "wall_seconds": 0.271
+      }
+    },
+    "n1000-production-route-final": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.026368,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 287264,
+          "count": 1000,
+          "digest_wire_bytes": 12288000,
+          "freeze_seconds": 0.090643625,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backings": [
+            "small_owned_bytes",
+            "small_owned_bytes"
+          ],
+          "retained_board_bytes": 18444000,
+          "route_ands": 3447168,
+          "route_seconds": 0.063695417,
+          "route_xors": 10341504,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 33547978,
+          "switches": 8977,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 254166730
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-production-route-final.json",
+          "$BENCH",
+          "production-route",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          19759416
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 19759416,
+        "sampled_process_tree_peak_rss_bytes": 180224,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 33882112,
+        "wait4_system_seconds": 0.015,
+        "wait4_user_seconds": 0.12,
+        "wall_seconds": 0.227
+      }
+    },
+    "n1000-prove-cutoff": {
+      "program": [
+        {
+          "absolute_cpu_soft_limit_s": 11,
+          "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "count": 1000,
+          "cpu_before_prover": 0.048796,
+          "event": "strict_prover_started",
+          "private_output_limit_bytes": 268435456,
+          "repetitions": 512,
+          "requested_cpu_seconds": 10,
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f"
+        },
+        {
+          "cpu_s": 0.050617999999999996,
+          "event": "production_argument_evaluating_first_commit"
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-prove-cutoff.json",
+          "$BENCH",
+          "prove-cutoff",
+          "$WORK/n1000",
+          "10"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          25608552
+        ],
+        "exit": -24,
+        "limit_mib": 3814,
+        "rss_samples": 51,
+        "sampled_darwin_tree_phys_footprint_bytes": 25608552,
+        "sampled_process_tree_peak_rss_bytes": 25018368,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 25591808,
+        "wait4_system_seconds": 0.118,
+        "wait4_user_seconds": 10.897,
+        "wall_seconds": 12.261
+      }
+    },
+    "n1000-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.012318417,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 287264,
+          "count": 1000,
+          "digest_wire_bytes": 12288000,
+          "freeze_seconds": 0.092623,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "retained_board_bytes": 18444000,
+          "route_ands": 3447168,
+          "route_seconds": 0.020899291,
+          "route_xors": 10341504,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "58f9bdc6e3c8cee3b59fe47a75bde0c8910e52d03c5141ab09bfbff0c27273e2005165b152c5866c8518f85ff2c5450f",
+          "strict_proof_disk_lower_bound_from_routing_and_real_inputs_bytes": 254166730,
+          "switches": 8977
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n1000-route.json",
+          "$BENCH",
+          "route",
+          "$WORK/n1000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          18186552
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 18186552,
+        "sampled_process_tree_peak_rss_bytes": 196608,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 33816576,
+        "wait4_system_seconds": 0.013,
+        "wait4_user_seconds": 0.08,
+        "wall_seconds": 0.152
+      }
+    },
+    "n100000-freeze": {
+      "program": [
+        {
+          "message": "resource probe stopped after critical or unavailable global pressure reading"
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-freeze.json",
+          "$BENCH",
+          "freeze",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1847543392
+        ],
+        "exit": 75,
+        "limit_mib": 3814,
+        "rss_samples": 5,
+        "sampled_darwin_tree_phys_footprint_bytes": 1847461472,
+        "sampled_process_tree_peak_rss_bytes": 348323840,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 352862208,
+        "wait4_system_seconds": 0.872,
+        "wait4_user_seconds": 0.141,
+        "wall_seconds": 2.018
+      }
+    },
+    "n100000-mapped-freeze": {
+      "program": [
+        {
+          "count": 100000,
+          "freeze_seconds": 20.209902042,
+          "phase": "production_frozen_stage",
+          "public_board_backing": "private_read_only_mmap",
+          "retained_board_bytes": 1844400000,
+          "stage": 0,
+          "statement": "34e1502c5bd0a60d92cb4860f42a9c7d7e4842c983ededd247464177013c5e64dfa6698a13778b8b186de11c1c8ac436",
+          "strict_verification": false
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-mapped-freeze.json",
+          "$BENCH",
+          "mapped-freeze",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          27674064
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 71,
+        "sampled_darwin_tree_phys_footprint_bytes": 27674064,
+        "sampled_process_tree_peak_rss_bytes": 1031094272,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 1044611072,
+        "wait4_system_seconds": 1.192,
+        "wait4_user_seconds": 5.899,
+        "wall_seconds": 20.223
+      }
+    },
+    "n100000-mapped-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.754527375,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 50205728,
+          "count": 100000,
+          "digest_wire_bytes": 1228800000,
+          "freeze_seconds": 16.123941083,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backing": "private_read_only_mmap",
+          "retained_board_bytes": 1844400000,
+          "route_ands": 602468736,
+          "route_seconds": 12.175278041,
+          "route_xors": 1807406208,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "34e1502c5bd0a60d92cb4860f42a9c7d7e4842c983ededd247464177013c5e64dfa6698a13778b8b186de11c1c8ac436",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 3377416906,
+          "switches": 1568929,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 41935416010
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-mapped-route.json",
+          "$BENCH",
+          "mapped-route",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1312213584
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 135,
+        "sampled_darwin_tree_phys_footprint_bytes": 1312213584,
+        "sampled_process_tree_peak_rss_bytes": 1921679360,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 1922269184,
+        "wait4_system_seconds": 3.925,
+        "wait4_user_seconds": 13.215,
+        "wall_seconds": 36.434
+      }
+    },
+    "n100000-prepare": {
+      "program": [
+        {
+          "anchor": "7cf39cbc3a35facfc728b296da36a27653487335299c5842f1855a02ad9a2802615f18078c51e25ef5cb8cd7885e44db",
+          "batch_proof_verified": false,
+          "board_bytes": 1844400000,
+          "cast_proofs_verified": false,
+          "count": 100000,
+          "matches_after_independent_decapsulation": 100000,
+          "phase": "genuine_native_fixture",
+          "predecessor_root": "f659d1f9ba8637f1a2f3b101309f09017613912c8d22be1f01312934d9c2973b98ba8dcbd0a0846da10e7460a0357345",
+          "private_compact_bytes": 11600000,
+          "roster": "70d8ece3311faa3b646bf5f5aee0db2091bf40be5414d4e605176ad44e8c1b7acf979c5eb63b97ccc29a3521b3c10385",
+          "source": "fresh OS randomness, synthetic public slot modulo three labels, native write_cast + mix",
+          "stage": 0,
+          "successor_root": "2d70aa25ecadb07f1c5743dd27861104dab0ffe350b63612eabd3d7233705aa867964654301de82b52d5694067798740",
+          "widths": [
+            10044,
+            8400
+          ]
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-prepare.json",
+          "$BENCH",
+          "prepare",
+          "100000",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          24166736
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 609,
+        "sampled_darwin_tree_phys_footprint_bytes": 24166736,
+        "sampled_process_tree_peak_rss_bytes": 19529728,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 26017792,
+        "wait4_system_seconds": 5.323,
+        "wait4_user_seconds": 103.412,
+        "wall_seconds": 148.476
+      }
+    },
+    "n100000-production-freeze-final": {
+      "program": [
+        {
+          "count": 100000,
+          "freeze_seconds": 23.609905625,
+          "phase": "production_immutable_loader_and_freeze",
+          "public_board_backings": [
+            "private_cow_snapshot",
+            "private_cow_snapshot"
+          ],
+          "retained_board_bytes": 1844400000,
+          "stage": 0,
+          "statement": "34e1502c5bd0a60d92cb4860f42a9c7d7e4842c983ededd247464177013c5e64dfa6698a13778b8b186de11c1c8ac436",
+          "strict_verification": false
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-production-freeze-final.json",
+          "$BENCH",
+          "production-freeze",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          26281448
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 86,
+        "sampled_darwin_tree_phys_footprint_bytes": 26281448,
+        "sampled_process_tree_peak_rss_bytes": 894337024,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 903921664,
+        "wait4_system_seconds": 1.453,
+        "wait4_user_seconds": 6.064,
+        "wall_seconds": 23.688
+      }
+    },
+    "n100000-production-route-final": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.995307625,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 50205728,
+          "count": 100000,
+          "digest_wire_bytes": 1228800000,
+          "freeze_seconds": 20.8476525,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backings": [
+            "private_cow_snapshot",
+            "private_cow_snapshot"
+          ],
+          "retained_board_bytes": 1844400000,
+          "route_ands": 602468736,
+          "route_seconds": 14.803282834000001,
+          "route_xors": 1807406208,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "34e1502c5bd0a60d92cb4860f42a9c7d7e4842c983ededd247464177013c5e64dfa6698a13778b8b186de11c1c8ac436",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 3377416906,
+          "switches": 1568929,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 41935416010
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n100000-production-route-final.json",
+          "$BENCH",
+          "production-route",
+          "$WORK/n100000"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1311164984
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 158,
+        "sampled_darwin_tree_phys_footprint_bytes": 1311164984,
+        "sampled_process_tree_peak_rss_bytes": 2058354688,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2058420224,
+        "wait4_system_seconds": 4.443,
+        "wait4_user_seconds": 13.651,
+        "wall_seconds": 43.972
+      }
+    },
+    "n2-mapped-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.000350958,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 32,
+          "count": 2,
+          "digest_wire_bytes": 24576,
+          "freeze_seconds": 0.007535458,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backing": "private_read_only_mmap",
+          "retained_board_bytes": 36888,
+          "route_ands": 384,
+          "route_seconds": 0.000003542,
+          "route_xors": 1152,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "8b670c5c9d8bf8914cdea4ecac3907e2b1c979b44770736ee5d8b1bedc73923c752eb55a8c8a3b1595ab9141bb746f87",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 271050,
+          "switches": 1,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 295626
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-mapped-route.json",
+          "$BENCH",
+          "mapped-route",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          98376
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 3,
+        "sampled_darwin_tree_phys_footprint_bytes": 81992,
+        "sampled_process_tree_peak_rss_bytes": 1916928,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2015232,
+        "wait4_system_seconds": 0.003,
+        "wait4_user_seconds": 0.002,
+        "wall_seconds": 0.487
+      }
+    },
+    "n2-prepare": {
+      "program": [
+        {
+          "anchor": "a17789b070c0948f9c9c9db7c842d0bb551f1ea5e7ca69cc30d83b76070d5b47163ef15c3bbc5478e219eda45bc668d1",
+          "batch_proof_verified": false,
+          "board_bytes": 36888,
+          "cast_proofs_verified": false,
+          "count": 2,
+          "matches_after_independent_decapsulation": 2,
+          "phase": "genuine_native_fixture",
+          "predecessor_root": "2e76d5f8742f3c9fc359531051357dded45597d71d0e503e6f05822248d6e6e991bc9a622b3b2c255bbbb2543f32ede9",
+          "private_compact_bytes": 232,
+          "roster": "8822da30bb4262c3c4f55cc05bcc71314e4cbd6efbad05ccea4d1305b87ad4b18629c09510a25ec61f16f6e11b9c4cab",
+          "source": "fresh OS randomness, synthetic public slot modulo three labels, native write_cast + mix",
+          "stage": 0,
+          "successor_root": "0385efb2c1d041edf39c1562f0d9167f52bdfe354f498fc8533ef25d6d648a25a8d5fb5ded052702dc23ad91290c3bf8",
+          "widths": [
+            10044,
+            8400
+          ]
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-prepare.json",
+          "$BENCH",
+          "prepare",
+          "2",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          1704224
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 1704224,
+        "sampled_process_tree_peak_rss_bytes": 1736704,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2703360,
+        "wait4_system_seconds": 0.004,
+        "wait4_user_seconds": 0.004,
+        "wall_seconds": 0.043
+      }
+    },
+    "n2-production-freeze-final": {
+      "program": [
+        {
+          "count": 2,
+          "freeze_seconds": 0.009018833,
+          "phase": "production_immutable_loader_and_freeze",
+          "public_board_backings": [
+            "small_owned_bytes",
+            "small_owned_bytes"
+          ],
+          "retained_board_bytes": 36888,
+          "stage": 0,
+          "statement": "8b670c5c9d8bf8914cdea4ecac3907e2b1c979b44770736ee5d8b1bedc73923c752eb55a8c8a3b1595ab9141bb746f87",
+          "strict_verification": false
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-production-freeze-final.json",
+          "$BENCH",
+          "production-freeze",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          983328
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 2,
+        "sampled_darwin_tree_phys_footprint_bytes": 983328,
+        "sampled_process_tree_peak_rss_bytes": 32768,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 1933312,
+        "wait4_system_seconds": 0.003,
+        "wait4_user_seconds": 0.002,
+        "wall_seconds": 0.392
+      }
+    },
+    "n2-production-route-final": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.000468708,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 32,
+          "count": 2,
+          "digest_wire_bytes": 24576,
+          "freeze_seconds": 0.003682,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "public_board_backings": [
+            "small_owned_bytes",
+            "small_owned_bytes"
+          ],
+          "retained_board_bytes": 36888,
+          "route_ands": 384,
+          "route_seconds": 0.000003333,
+          "route_xors": 1152,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "8b670c5c9d8bf8914cdea4ecac3907e2b1c979b44770736ee5d8b1bedc73923c752eb55a8c8a3b1595ab9141bb746f87",
+          "strict_wire_lower_bound_from_private_inputs_alone_bytes": 271050,
+          "switches": 1,
+          "wire_bytes_from_full_private_input_count_and_this_route_probe_ands": 295626
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-production-route-final.json",
+          "$BENCH",
+          "production-route",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 0,
+        "sampled_process_tree_peak_rss_bytes": 0,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 2031616,
+        "wait4_system_seconds": 0.003,
+        "wait4_user_seconds": 0.002,
+        "wall_seconds": 0.012
+      }
+    },
+    "n2-route": {
+      "program": [
+        {
+          "all_routed_successor_digests_match": true,
+          "allocate_and_touch_seconds": 0.000044459,
+          "batch_circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "batch_proof_verified": false,
+          "control_wire_bytes": 32,
+          "count": 2,
+          "digest_wire_bytes": 24576,
+          "freeze_seconds": 0.000262584,
+          "full_batch_proof_generated": false,
+          "phase": "real_freeze_and_in_place_route_probe",
+          "retained_board_bytes": 36888,
+          "route_ands": 384,
+          "route_seconds": 0.000004166,
+          "route_xors": 1152,
+          "source_route_sha384": "6257cc02db2092ec0ab594a6a74eb1c36b676a15bf7e087a8e3a3dbb42c34ffaf073206ed698746a0c743b5402392786",
+          "stage": 0,
+          "statement": "8b670c5c9d8bf8914cdea4ecac3907e2b1c979b44770736ee5d8b1bedc73923c752eb55a8c8a3b1595ab9141bb746f87",
+          "strict_proof_disk_lower_bound_from_routing_and_real_inputs_bytes": 295626,
+          "switches": 1
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-route.json",
+          "$BENCH",
+          "route",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 1,
+        "sampled_darwin_tree_phys_footprint_bytes": 0,
+        "sampled_process_tree_peak_rss_bytes": 1654784,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 1982464,
+        "wait4_system_seconds": 0.001,
+        "wait4_user_seconds": 0.001,
+        "wall_seconds": 0.003
+      }
+    },
+    "n2-shape": {
+      "program": [
+        {
+          "circuit": "a8ba045718ebb6f79d386b16ed106e16b53fda8d2cab1935b2afd2e4d20b4d4f13131a159fd46ea52cb75b58922e6258",
+          "count": 2,
+          "full_clear_relation": true,
+          "gates": {
+            "ands": 18659053,
+            "inputs": 1025,
+            "nots": 1833790,
+            "xors": 88253351
+          },
+          "phase": "clear_shape",
+          "repetitions": 512,
+          "stage": 0,
+          "statement": "8b670c5c9d8bf8914cdea4ecac3907e2b1c979b44770736ee5d8b1bedc73923c752eb55a8c8a3b1595ab9141bb746f87",
+          "strict_verification": false,
+          "strict_wire_bytes": 1194450442,
+          "switches": 1
+        }
+      ],
+      "meter": {
+        "command": [
+          "$METER",
+          "measure",
+          "--rss-limit-mib",
+          "3814",
+          "$WORK/n2-shape.json",
+          "$BENCH",
+          "shape",
+          "$WORK/n2"
+        ],
+        "darwin_per_process_lifetime_peak_bytes": [
+          6046032
+        ],
+        "exit": 0,
+        "limit_mib": 3814,
+        "rss_samples": 2,
+        "sampled_darwin_tree_phys_footprint_bytes": 6046032,
+        "sampled_process_tree_peak_rss_bytes": 6864896,
+        "sampling_errors": [],
+        "sleep_between_samples_seconds": 0.2,
+        "stopped_for_memory": false,
+        "wait4_maxrss_bytes": 6979584,
+        "wait4_system_seconds": 0.004,
+        "wait4_user_seconds": 0.297,
+        "wall_seconds": 0.306
+      }
+    }
+  }
+}

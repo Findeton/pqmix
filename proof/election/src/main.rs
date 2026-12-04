@@ -6,6 +6,7 @@ mod protocol;
 use anyhow::{ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use pins::Pins;
+use pqmix_board::CastProfile;
 use protocol::{Proving, PublicTools};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -16,6 +17,9 @@ use std::path::{Path, PathBuf};
     about = "Fixed-board synthetic research election with gated local Rust roles"
 )]
 struct Cli {
+    /// Cast proof system authorized for the whole session. Specialized is a research profile.
+    #[arg(long, global = true, value_enum)]
+    cast_profile: Option<CastProfile>,
     #[arg(long, global = true)]
     board: Option<PathBuf>,
     #[arg(long, global = true)]
@@ -117,25 +121,45 @@ impl Cli {
             .collect()
     }
     fn external_pins(&self, dirs: &[&Path]) -> Result<Pins> {
-        Pins::read(
+        let p = Pins::read(
             self.pins.as_deref().context("--pins required")?,
             self.synthetic_pins,
             &self.evidence(dirs),
-        )
+        )?;
+        p.require_profile(self.cast_profile.unwrap_or(p.cast_profile))?;
+        Ok(p)
     }
-    fn tools(&self, dirs: &[&Path]) -> Result<PublicTools> {
+    fn native_proofs_only(&self, profile: CastProfile) -> bool {
+        profile.is_batched()
+            || (profile == CastProfile::Specialized
+                && matches!(
+                    self.action,
+                    Action::ProposeCasts { .. } | Action::AdmitCasts { .. }
+                ))
+    }
+    fn tools(&self, dirs: &[&Path], profile: CastProfile) -> Result<PublicTools> {
         let evidence = self.evidence(dirs);
         let dirs = evidence.as_slice();
         Ok(PublicTools {
             board: disk::executable(self.board.as_deref(), dirs)?,
-            host: disk::executable(self.prover.as_deref(), dirs)?,
+            host: if profile.is_batched() {
+                ensure!(
+                    self.prover.is_none() && self.guest.is_none(),
+                    "full-profile roles use the registered native proof circuits"
+                );
+                None
+            } else if self.native_proofs_only(profile) && self.prover.is_none() {
+                None
+            } else {
+                Some(disk::executable(self.prover.as_deref(), dirs)?)
+            },
         })
     }
-    fn local(&self, dirs: &[&Path]) -> Result<Proving> {
+    fn local(&self, dirs: &[&Path], profile: CastProfile) -> Result<Proving> {
         let evidence = self.evidence(dirs);
         let dirs = evidence.as_slice();
         ensure!(
-            std::env::var_os("RISC0_DEV_MODE").is_none(),
+            self.native_proofs_only(profile) || std::env::var_os("RISC0_DEV_MODE").is_none(),
             "unset RISC0_DEV_MODE"
         );
         let cache = self
@@ -151,6 +175,8 @@ impl Cli {
                 cache.is_some(),
                 "cache-only requires a public receipt cache"
             );
+            None
+        } else if self.native_proofs_only(profile) {
             None
         } else {
             let r = std::env::var_os("PQMIX_R0VM")
@@ -172,6 +198,7 @@ impl Cli {
             fixture: disk::executable(self.fixture.as_deref(), dirs)?,
             live,
             cache,
+            cache_only: self.cache_only,
         })
     }
 
@@ -183,7 +210,13 @@ impl Cli {
                 count,
             } => {
                 let t = disk::executable(self.fixture.as_deref(), &[state, roles])?;
-                protocol::register(state, roles, *count, &t)
+                protocol::register(
+                    state,
+                    roles,
+                    *count,
+                    &t,
+                    self.cast_profile.unwrap_or(CastProfile::SpecializedBatch),
+                )
             }
             Action::AdoptRegistration {
                 state,
@@ -209,26 +242,29 @@ impl Cli {
                     *count,
                     *last_board,
                     quorum.as_deref(),
+                    self.cast_profile.unwrap_or(CastProfile::SpecializedBatch),
                 )?)?)
             }
             Action::ProposeCasts { state, choices } => {
                 let d = [state.as_path()];
+                let p = self.external_pins(&d)?;
                 protocol::propose(
                     state,
-                    &self.external_pins(&d)?,
-                    &self.tools(&d)?,
-                    &self.local(&d)?,
+                    &p,
+                    &self.tools(&d, p.cast_profile)?,
+                    &self.local(&d, p.cast_profile)?,
                     None,
                     choices.as_deref(),
                 )
             }
             Action::Mix { state, stage, role } => {
                 let d = [state.as_path(), role.as_path()];
+                let p = self.external_pins(&d)?;
                 protocol::propose(
                     state,
-                    &self.external_pins(&d)?,
-                    &self.tools(&d)?,
-                    &self.local(&d)?,
+                    &p,
+                    &self.tools(&d, p.cast_profile)?,
+                    &self.local(&d, p.cast_profile)?,
                     Some((*stage, role)),
                     None,
                 )
@@ -242,13 +278,8 @@ impl Cli {
                     _ => 0,
                 };
                 let d = [state.as_path(), proposal.as_path()];
-                protocol::admit(
-                    state,
-                    proposal,
-                    n,
-                    &self.external_pins(&d)?,
-                    &self.tools(&d)?,
-                )
+                let p = self.external_pins(&d)?;
+                protocol::admit(state, proposal, n, &p, &self.tools(&d, p.cast_profile)?)
             }
             Action::Release {
                 state,
@@ -262,10 +293,11 @@ impl Cli {
                 ];
                 let f = disk::executable(self.fixture.as_deref(), &d)?;
                 let o = disk::executable(self.opener.as_deref(), &d)?;
+                let p = self.external_pins(&d)?;
                 protocol::release(
                     state,
-                    &self.external_pins(&d)?,
-                    &self.tools(&d)?,
+                    &p,
+                    &self.tools(&d, p.cast_profile)?,
                     &f,
                     &o,
                     [first_trustee, second_trustee],
@@ -290,7 +322,8 @@ impl Cli {
             Action::Verify { bundle } => {
                 let d = [bundle.as_path()];
                 let o = disk::executable(self.opener.as_deref(), &d)?;
-                protocol::verify(bundle, &self.external_pins(&d)?, &self.tools(&d)?, &o)
+                let p = self.external_pins(&d)?;
+                protocol::verify(bundle, &p, &self.tools(&d, p.cast_profile)?, &o)
             }
         }
     }

@@ -1,6 +1,6 @@
 # Verifying an externally authenticated ML-KEM board
 
-Assuming witness extraction from accepted receipts for the pinned guest and collision resistance of the board and ciphertext hashes, a successful cast audit establishes N well-formed ciphertexts, each bound to a distinct registered credential handle and its frozen slot. The cast witness uses that public handle. The registration and casting service must authenticate the voter, establish eligibility and authorize the submission in that slot before the freeze.
+Assuming witness extraction for the selected proof system and collision resistance of the board and ciphertext hashes, a successful cast audit establishes N well-formed ciphertexts, each bound to a distinct registered credential handle and its frozen slot. The cast witness uses that public handle. The registration and casting service must authenticate the voter, establish eligibility and authorize the submission in that slot before the freeze.
 
 The observer supplies a previously registered roster digest and an independently authenticated phase digest. The roster includes the election session, six ordered ML-KEM-1024 public-key identifiers and three pre-casting commitments to the mixers’ secret tag keys. The board's authentication mechanism supplies the pins. The local verification tools and their execution environment are trusted.
 
@@ -17,19 +17,22 @@ cargo +1.96.0 test --release --locked --manifest-path "$repo/proof/board/Cargo.t
 board="$build/target/release/pqmix-board"
 ```
 
-Supply absolute, independently trusted paths for the Rust receipt verifier in `--verifier` and the Rust terminal verifier in `--opener`. Each receipt check reconstructs the canonical expected proof statement and checks it against the release guest image. [Rust proof profile](../README.md) · [Election commands](../election/README.md)
+The default `specialized-batch` profile uses two independently registered circuit identifiers. Set `CAST_CIRCUIT`, `BATCH_CIRCUIT`, `REGISTERED_ROSTER` and `SLOTS` from the authenticated registration. Obtain the requested phase anchor and terminal release root from the independent freeze authority. [Election commands](../election/README.md)
 
 ```sh
 "$board" verify-casts "$PUBLIC" "$RECEIPTS" --count "$N" \
-  --roster "$REGISTERED_ROSTER" --anchor "$CAST_PIN" --verifier "$PROOF_VERIFIER"
+  --roster "$REGISTERED_ROSTER" --slots "$SLOTS" --anchor "$CAST_PIN" \
+  --cast-circuit "$CAST_CIRCUIT" --batch-circuit "$BATCH_CIRCUIT"
 "$board" verify-stage "$PUBLIC" "$RECEIPTS" --count "$N" --stage 0 \
-  --roster "$REGISTERED_ROSTER" --anchor "$STAGE0_PIN" --verifier "$PROOF_VERIFIER"
+  --roster "$REGISTERED_ROSTER" --anchor "$STAGE0_PIN" \
+  --cast-circuit "$CAST_CIRCUIT" --batch-circuit "$BATCH_CIRCUIT"
 "$board" verify-tally "$PUBLIC" "$RECEIPTS" --count "$N" \
-  --roster "$REGISTERED_ROSTER" --anchor "$CHAIN_PIN" --verifier "$PROOF_VERIFIER" \
+  --roster "$REGISTERED_ROSTER" --slots "$SLOTS" --anchor "$CHAIN_PIN" \
+  --cast-circuit "$CAST_CIRCUIT" --batch-circuit "$BATCH_CIRCUIT" \
   --terminal "$PUBLIC/terminal.pqmx" --terminal-root "$TERMINAL_PIN" --opener "$OPENING_VERIFIER"
 ```
 
-`verify-chain` uses the full chain pin and checks all N cast and 3N shuffle receipts through the encrypted terminal list. `verify-tally` also checks the archive's session, six key identifiers, count, quorum and every terminal ciphertext against the same snapshot. Its Rust opening verifier must return the confirmed quorum-specific ciphertext root and a matching checked tally. Supply the optional terminal pin to require a particular authenticated release quorum.
+`verify-chain` checks N cast proofs and three whole-stage proofs. `verify-tally` also checks the archive session, recipient key IDs, count, quorum, ordered terminal ciphertexts and the chosen trustees' openings. The independent Rust opening verifier must reconstruct the same quorum-specific terminal root and tally.
 
 `inspect "$PUBLIC" --count "$N"` computes unauthenticated candidate pins. Use `--phase casts` or `--phase 0` (also 1 or 2) to inspect an individual phase. `--phase board0` through `board3` reads only the named list and returns its positional root and the roster digest. An external registration and board authority supplies the trusted pins. Before an honest mixer processes input, the orchestrator must authenticate the cast phase and each prior full stage against its frozen pins. Candidate roots alone are insufficient. The public verification interface is a successful `verify-*` exit and its final `receipt_verification=pass` line. Only a fully authenticated Rust chain can be used by the terminal certification function.
 
@@ -50,18 +53,20 @@ PQMIX_BOARD_CASE="$CASE" PQMIX_BOARD_OPENER="$OPENING_VERIFIER" \
 | `tag-commitments.bin` | Three 48-byte registered stage-key commitments |
 | `credentials.bin` | One distinct registered 32-byte public credential handle per cast slot, in frozen order |
 | `board-b.bin` | Exactly N concatenated fixed-width rows for b = 0 through 3. Widths are 10,044, 8,400, 6,756 and 5,112 bytes. |
-| `cast-i.journal`, `row-s-o.journal` | Canonical published cast and output-row proof statements, with zero-based decimal names |
-| `cast-i.receipt`, `row-s-o.receipt` | Corresponding RISC Zero composite receipts in the separate receipts directory |
+| `cast-i.journal` | Exact 173-byte cast journal binding session, roster, slot, credential and SHA-384 ciphertext digest |
+| `cast-i.receipt` | Fixed-512 six-recipient cast argument in `receipts/` |
+| `stage-s.proof` | One fixed-512 whole-stage argument in `receipts/` |
+| `terminal.pqmx` | Optional finalized two-trustee public opening archive |
 
-The auditor validates exactly N evidence records for each stage. Before accepting any proof, the audit scans every supplied nonterminal list for duplicate outer KEM headers. Boards 0, 1 and 2 each have a single outer mixer envelope per row. Header checks run on the cast list at admission and on each intermediate successor when the preceding stage is audited, before it can be used by the next mixer. Board 3 holds three terminal trustee envelopes in each row and uses the separate terminal opening checks. A batch with repeated mixer headers aborts, including when the repetition becomes visible only after a previous mix. A collision between SHA-384 digests of different headers would also halt this conservative check. Each cast proof is bound to its expected credential, slot, election, roster and ciphertext digest. Every stage proof is bound to the same predecessor and successor roots, stage, N, exact output slot and digest. The tag is a public output of the proof. Distinctness is checked across the entire stage. The auditor rebuilds the positional Merkle roots, including domain-separated padding. Digest arrays and sets use linear memory in N. Only one ciphertext row and one receipt need to be processed at a time.
+The full profile enforces this filename policy. It scans every audited nonterminal board for duplicate outer KEM headers. A batch verifier reconstructs the ordered predecessor and successor roots, checks the authenticated registration and verifies the selected stage's whole argument to EOF. The predicate validates every committed input opening and uses secret Waksman switches to match decrypted digests to the frozen public output order. The cast verifier expands the six ML-KEM public keys once per cast batch, including 96 matrix polynomials and six public-key hashes. Proof I/O is streamed. Each public list below 16 MiB uses an owned byte buffer. Larger lists use read-only mappings of independent, unlinked files. The verifier requests eviction after its authenticated scans, and the operating system governs physical residency. The circuit's vector of 384 digest wires per voter and other working state still grow with N.
 
 ## Privacy of the synthetic fixture
 
 The full-election fixture assigns zero-based cast slot `i` the public choice `1 + (i % 3)` in both fresh-seed and replay modes. A final row's public openings therefore disclose its original slot modulo three. With at most three voters they identify the entire input-to-output permutation. The fixture is an integrity and interoperability test.
 
-Each direct RISC Zero composite receipt publishes the segment count and per-segment claims containing state commitments. This implementation has no established proof that receipt lengths, metadata and commitments hide a swap of honest votes. A proving host sees its private witnesses. Every row witness in a stage contains the same private tag key. Disclosure of even one such witness lets its recipient match every published output tag to the corresponding input slot in that stage. The concrete receipt backend has no established end-to-end voter anonymity theorem or 128-bit security estimate. See the [proof profile and its security assumptions](../README.md).
+For the two historical row-proof policies, each direct RISC Zero composite receipt publishes the segment count and per-segment claims containing state commitments. This implementation has no established proof that receipt lengths, metadata and commitments hide a swap of honest votes. A proving host sees its private witnesses. Every row witness in a stage contains the same private tag key. Disclosure of even one such witness lets its recipient match every published output tag to the corresponding input slot in that stage. The concrete receipt backend has no established end-to-end voter anonymity theorem or 128-bit security estimate. See the [proof profile and its security assumptions](../README.md).
 
-## What a complete stage establishes
+## Historical per-row stage argument
 
 Fix an authenticated predecessor of N slots, an authenticated successor of N slots, and a registered commitment for the stage. Suppose an accepting row proof yields a satisfying witness, the extracted Merkle openings identify the authenticated ciphertext at each predecessor slot, and the extracted openings of the registered tag-key commitment use the same key. Each verified successor slot then has a predecessor index in the range 0 through N−1 and the certified unwrap of that input. Two witnesses using the same predecessor index produce the same tag, because the tag includes the stage, roster, predecessor root and input index, and has no input depending on the successor slot. The global distinct-tag test therefore forces N distinct entries in a set of size N. Every predecessor index appears exactly once. A tag collision between distinct indices leads to rejection.
 
@@ -96,4 +101,10 @@ chain = H("pqmix/board/v1/chain" | roster | N | creds | root[0] | root[1]
           | root[2] | root[3])
 ```
 
-The [relation](../relation/src/lib.rs) specifies all Merkle and proof-journal encodings. Its hidden input index is constrained to the path position, and the shuffle tag input includes the predecessor root. The output slot is bound in the statement and excluded from the tag input. This is essential for a repeated predecessor slot to produce a repeated tag.
+The expressions above are the historical base digests. Write P for the phase name as ASCII (`casts`, `stage0` through `stage2`, or `chain`). The full phase anchor is H(`pqmix/board/v1/specialized-batch-phase` | cast ID | batch ID | 512 as a two-byte big-endian integer | byte length of P as four-byte big-endian | P | base digest). The hybrid uses domain `pqmix/board/v1/specialized-cast-phase` and omits the batch ID from that encoding. The raw positional roots retain their published meaning.
+
+The historical relation specifies all Merkle and per-row proof-journal encodings. Its hidden input index is constrained to the path position, and the shuffle tag input includes the predecessor root. The output slot is bound in the statement and excluded from the tag input. This is essential for a repeated predecessor slot to produce a repeated tag.
+
+## Reading a historical publication
+
+Use `--cast-profile risc0` and the trusted absolute `--verifier` path for the historical all-guest profile. Omit both specialized circuit IDs. The hybrid uses `--cast-profile specialized`, the registered `--cast-circuit` and, for cast or chain verification, `--slots`. Its stages require the RISC Zero verifier. Both historical modes publish one 290-byte `row-S-O.journal` and one guest receipt per output position. The full profile rejects such files and accepts one `stage-S.proof` per stage. [Historical proof profile](../README.md)

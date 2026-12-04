@@ -1,5 +1,5 @@
 use anyhow::{anyhow, ensure, Context, Result};
-use ml_kem::EncapsulationKey1024;
+use pqmix_batch_io::validate_mlkem1024_public_key;
 use pqmix_relation::{self as relation, Hash, KEY_BYTES, MAX_BALLOTS};
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{File, OpenOptions};
@@ -108,11 +108,7 @@ impl Roster {
         let mut ids = [[0; HASH_SIZE]; 6];
         let mut seen = HashSet::new();
         for (i, key) in raw.chunks_exact(KEY_BYTES).enumerate() {
-            EncapsulationKey1024::new(
-                key.try_into()
-                    .map_err(|_| anyhow!("invalid ML-KEM key length"))?,
-            )
-            .map_err(|_| anyhow!("noncanonical ML-KEM-1024 encapsulation key"))?;
+            validate_mlkem1024_public_key(key)?;
             ids[i] = relation::hash(&[key]);
             ensure!(
                 seen.insert(ids[i]),
@@ -289,6 +285,14 @@ impl Snapshot {
             pins,
             credentials,
         })
+    }
+
+    pub(crate) fn bind_profile(&mut self, profile: pqmix_board::CastProfile) {
+        for (name, anchor) in &mut self.pins {
+            if name == "casts" || name == "chain" || name.starts_with("stage") {
+                *anchor = profile.phase_pin(name, anchor);
+            }
+        }
     }
 
     pub(crate) fn require_pin(&self, phase: Phase, expected: &Hash) -> Result<()> {

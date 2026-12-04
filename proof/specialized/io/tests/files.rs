@@ -1,0 +1,121 @@
+use pqmix_batch_io::{open_regular, BatchPublic};
+use std::{
+    ffi::CString,
+    fs,
+    io::Read,
+    os::unix::{ffi::OsStrExt, fs::symlink},
+};
+
+#[test]
+fn admits_regular_inputs_and_rejects_alternate_file_types_and_lengths() {
+    let tmp = tempfile::tempdir().unwrap();
+    let regular = tmp.path().join("real");
+    fs::write(&regular, b"sample").unwrap();
+    let mut data = String::new();
+    open_regular(&regular)
+        .unwrap()
+        .read_to_string(&mut data)
+        .unwrap();
+    assert_eq!(data, "sample");
+    let link = tmp.path().join("symlink");
+    symlink(&regular, &link).unwrap();
+    assert!(open_regular(&link).is_err());
+    assert!(open_regular(tmp.path()).is_err());
+    let fifo = tmp.path().join("pipe");
+    let name = CString::new(fifo.as_os_str().as_bytes()).unwrap();
+    // The CString lives for the call and the directory is private to the test.
+    assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
+    assert!(open_regular(&fifo).is_err());
+    assert!(BatchPublic::read(tmp.path(), 0, 0).is_err());
+    assert!(BatchPublic::read(tmp.path(), 100_001, 0).is_err());
+    assert!(BatchPublic::read(tmp.path(), 1, 3).is_err());
+    fs::write(tmp.path().join("session.bin"), [0; 33]).unwrap();
+    let err = BatchPublic::read(tmp.path(), 1, 0)
+        .err()
+        .expect("overlong session rejected");
+    assert!(err.to_string().contains("wrong fixed file length"));
+}
+
+#[test]
+fn production_freeze_owns_large_boards_after_input_paths_are_truncated() {
+    use ml_kem::{kem::KeyExport, DecapsulationKey1024, Seed};
+    use std::io::{BufWriter, Write};
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let mut rng = fs::File::open("/dev/urandom").unwrap();
+    let mut session = [0; 32];
+    rng.read_exact(&mut session).unwrap();
+    fs::write(dir.join("session.bin"), session).unwrap();
+    let mut key_file = fs::File::create(dir.join("keys.bin")).unwrap();
+    for _ in 0..6 {
+        let mut seed = [0; 64];
+        rng.read_exact(&mut seed).unwrap();
+        let key = DecapsulationKey1024::from_seed(Seed::from(seed));
+        key_file
+            .write_all(&key.encapsulation_key().to_bytes())
+            .unwrap();
+    }
+    drop(key_file);
+    fs::write(dir.join("tag-commitments.bin"), [0; 3 * 48]).unwrap();
+    const N: u32 = 2048;
+    for board in 0..2 {
+        let mut out =
+            BufWriter::new(fs::File::create(dir.join(format!("board-{board}.bin"))).unwrap());
+        let mut row = vec![0; pqmix_relation::board_width(board).unwrap()];
+        for slot in 0..N {
+            row[..4].copy_from_slice(&slot.to_be_bytes());
+            out.write_all(&row).unwrap();
+        }
+        out.flush().unwrap();
+    }
+    let b = BatchPublic::read(dir, N, 0).unwrap();
+    assert!(b
+        .board_backings()
+        .iter()
+        .all(|k| matches!(*k, "private_cow_snapshot" | "private_streamed_snapshot")));
+    let p = b.candidate_pins().unwrap();
+    let statement = b.freeze(&p.roster, &p.anchor).unwrap().statement();
+    fs::write(dir.join("board-0.bin"), b"replaced public content").unwrap();
+    fs::write(dir.join("board-1.bin"), []).unwrap();
+    assert_eq!(b.predecessor_bytes().len(), N as usize * 10_044);
+    assert_eq!(b.successor_bytes().len(), N as usize * 8_400);
+    assert_eq!(
+        b.freeze(&p.roster, &p.anchor).unwrap().statement(),
+        statement
+    );
+    assert!(BatchPublic::read(dir, N, 0).is_err());
+}
+
+#[test]
+fn fips_public_key_check_agrees_with_rustcrypto_on_boundaries_and_arbitrary_rho() {
+    use ml_kem::EncapsulationKey1024;
+    use pqmix_batch_io::validate_mlkem1024_public_key as validate;
+    const WIDTH: usize = 1568;
+    assert!(validate(&[0; WIDTH - 1]).is_err());
+    assert!(validate(&[0; WIDTH + 1]).is_err());
+    // Exercise both sides of each packed nibble and polynomial boundaries.
+    for pos in [
+        0usize, 1, 254, 255, 256, 257, 510, 511, 512, 513, 766, 767, 768, 769, 1022, 1023,
+    ] {
+        for v in [0u16, 1, 255, 256, 3327, 3328, 3329, 3330, 4094, 4095] {
+            let mut enc = [0; WIDTH];
+            let offset = (pos / 2) * 3;
+            if pos % 2 == 0 {
+                enc[offset] = v as u8;
+                enc[offset + 1] = (v >> 8) as u8;
+            } else {
+                enc[offset + 1] = (v as u8) << 4;
+                enc[offset + 2] = (v >> 4) as u8;
+            }
+            for rho in [0u8, 0xff] {
+                enc[WIDTH - 32..].fill(rho);
+                let actual = validate(&enc).is_ok();
+                assert_eq!(actual, v < 3329);
+                assert_eq!(
+                    actual,
+                    EncapsulationKey1024::new(enc.as_slice().try_into().unwrap()).is_ok()
+                );
+            }
+        }
+    }
+}

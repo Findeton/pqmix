@@ -1,0 +1,218 @@
+{
+  "date_utc": "2026-12-04",
+  "platform": "Apple M1 Pro, macOS 26.6.2",
+  "toolchain": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "dependency_mode": "CARGO_NET_OFFLINE=true with the installed registry cache and the committed version locks. Each command ran from the isolated build directory unless otherwise stated.",
+  "suites": [
+    {
+      "package": "proof/specialized",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/specialized/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 27,
+      "failed": 0,
+      "ignored": 1,
+      "test_harness": [
+        "ok. 26 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.44s",
+        "ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "package": "proof/specialized/io",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/specialized/io/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s",
+        "ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "package": "proof/specialized-bench",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/specialized-bench/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s"
+      ]
+    },
+    {
+      "package": "proof/board",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/board/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 1,
+      "test_harness": [
+        "ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "package": "proof/election",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/election/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s"
+      ]
+    },
+    {
+      "package": "kem",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/kem/Cargo.toml"
+      ],
+      "exit": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "package": "proof/relation",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/proof/relation/Cargo.toml",
+        "--features",
+        "fixtures"
+      ],
+      "exit": 0,
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "package": ".",
+      "command": [
+        "cargo",
+        "+1.96.0",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "<REPO>/Cargo.toml",
+        "--all-targets",
+        "--features",
+        "research-replay"
+      ],
+      "exit": 0,
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "test_harness": [
+        "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    }
+  ],
+  "explicit_fixture_tests": [
+    {
+      "package": "proof/specialized",
+      "test": "existing_guest_fixture",
+      "env": [
+        "PQMIX_CAST_FIXTURE=<PRIVATE_SYNTHETIC_FIXTURE>"
+      ],
+      "test_args": [
+        "--lib",
+        "existing_guest_fixture",
+        "--",
+        "--ignored"
+      ],
+      "passed": 1,
+      "scope": "Recomputed archived cast gate and canonical wire with its private synthetic witness."
+    },
+    {
+      "package": "proof/board",
+      "test": "native_public_fixture_and_terminal_openings",
+      "env": [
+        "PQMIX_BOARD_CASE=<LOCAL_SYNTHETIC_CASE_JSON>",
+        "PQMIX_BOARD_OPENER=<TRUSTED_RUST_BINARY>"
+      ],
+      "test_args": [
+        "native_public_fixture_and_terminal_openings",
+        "--",
+        "--ignored"
+      ],
+      "passed": 1,
+      "scope": "Checked archived public statement and terminal openings independently of any proof receipt."
+    }
+  ],
+  "passed_including_explicit_fixtures": 97,
+  "failed": 0,
+  "limits": "These are Rust regression tests. Strict proof generation, public-only verification, benchmarks and the quantum model are documented separately."
+}
