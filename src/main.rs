@@ -1,5 +1,5 @@
 use pqmix_ppat::{
-    BoardPin, MAX_BALLOTS, Receipt, run_synthetic, run_synthetic_with_entropy, verify,
+    BoardPin, MAX_BALLOTS, MAX_CHOICES, Receipt, run_synthetic, run_synthetic_with_entropy, verify,
 };
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, BufWriter, Write};
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 fn usage() -> io::Error {
     io::Error::new(
         io::ErrorKind::InvalidInput,
-        "usage: pqmix-ppat {demo|demo-tape} BALLOTS ARCHIVE | verify ARCHIVE INPUT_PIN PUBLICATION_PIN",
+        "usage: pqmix-ppat {demo|demo-tape} BALLOTS ARCHIVE [CHOICES] | verify ARCHIVE INPUT_PIN PUBLICATION_PIN",
     )
 }
 fn pin_from_hex(s: &str) -> io::Result<BoardPin> {
@@ -31,8 +31,8 @@ impl Drop for Scratch {
         let _ = fs::remove_file(&self.0);
     }
 }
-fn demo(count: usize, path: &Path, from_stdin: bool) -> io::Result<()> {
-    if !(1..=MAX_BALLOTS).contains(&count) {
+fn demo(count: usize, choices: u8, path: &Path, from_stdin: bool) -> io::Result<()> {
+    if !(1..=MAX_BALLOTS).contains(&count) || !(2..=MAX_CHOICES).contains(&choices) {
         return Err(usage());
     }
     match fs::symlink_metadata(path) {
@@ -55,34 +55,53 @@ fn demo(count: usize, path: &Path, from_stdin: bool) -> io::Result<()> {
         .open(&tmp)?;
     let scratch = Scratch(tmp);
     let mut out = BufWriter::new(f);
-    let votes = (0..count).map(|i| 1 + (i % 3) as u8).collect::<Vec<_>>();
+    let votes = (0..count)
+        .map(|i| 1 + (i % usize::from(choices)) as u8)
+        .collect::<Vec<_>>();
     let (receipt, tally) = if from_stdin {
-        run_synthetic_with_entropy(&votes, 3, &mut out, io::stdin().lock())?
+        run_synthetic_with_entropy(&votes, choices, &mut out, io::stdin().lock())?
     } else {
-        run_synthetic(&votes, 3, &mut out)?
+        run_synthetic(&votes, choices, &mut out)?
     };
     out.flush()?;
     out.get_ref().sync_all()?;
     drop(out);
-    fs::hard_link(&scratch.0, path)?;
+    // A failed receipt write must leave no newly published archive. A caller
+    // accepts the printed receipt only after this command exits successfully.
+    let mut stdout = io::stdout().lock();
     for (label, pin) in [("pin", receipt.input), ("publication", receipt.publication)] {
-        print!("{label}=");
+        write!(stdout, "{label}=")?;
         for b in pin {
-            print!("{b:02x}");
+            write!(stdout, "{b:02x}")?;
         }
-        println!();
+        writeln!(stdout)?;
     }
-    println!("tally={:?}", tally.counts);
+    writeln!(stdout, "tally={:?}", tally.counts)?;
+    stdout.flush()?;
+    fs::hard_link(&scratch.0, path)?;
+    let entropy = if from_stdin {
+        "supplied tape; the archive theorem assumes fresh independent uniform bytes"
+    } else {
+        "operating-system CSPRNG; archive privacy depends on its security"
+    };
+    eprintln!("Research profile with classical live security. Entropy source: {entropy}.");
     Ok(())
 }
 fn execute() -> io::Result<()> {
     let argv: Vec<_> = std::env::args().skip(1).collect();
     match argv.as_slice() {
-        [op, n, p] if op == "demo" || op == "demo-tape" => demo(
-            n.parse().map_err(|_| usage())?,
-            Path::new(p),
-            op == "demo-tape",
-        ),
+        [op, n, p, menu @ ..] if (op == "demo" || op == "demo-tape") && menu.len() <= 1 => {
+            let choices = match menu.first() {
+                Some(value) => value.parse().map_err(|_| usage())?,
+                None => 3,
+            };
+            demo(
+                n.parse().map_err(|_| usage())?,
+                choices,
+                Path::new(p),
+                op == "demo-tape",
+            )
+        }
         [op, p, h, end] if op == "verify" => {
             let pin = Receipt {
                 input: pin_from_hex(h)?,
@@ -97,12 +116,11 @@ fn execute() -> io::Result<()> {
 }
 fn main() -> std::process::ExitCode {
     let result = execute();
-    if std::env::var_os("PQMIX_REPORT_RSS").is_some() {
-        if let Ok(status) = fs::read_to_string("/proc/self/status") {
-            if let Some(line) = status.lines().find(|l| l.starts_with("VmHWM:")) {
-                eprintln!("{line}");
-            }
-        }
+    if std::env::var_os("PQMIX_REPORT_RSS").is_some()
+        && let Ok(status) = fs::read_to_string("/proc/self/status")
+        && let Some(line) = status.lines().find(|l| l.starts_with("VmHWM:"))
+    {
+        eprintln!("{line}");
     }
     match result {
         Ok(()) => std::process::ExitCode::SUCCESS,

@@ -1,8 +1,8 @@
 use super::*;
 use crate::archive::{Cast, Header, board_pin};
 use crate::group::{
-    Blinding, Cipher, Coins, Digest, Image, Transcript, context, field, g1, g2, mul_g, mul_h,
-    random_below, random_scalar, vote_base,
+    Blinding, Cipher, Coins, Digest, ElectionBase, Image, Transcript, context, field, g1, g2,
+    mul_g, mul_h, random_below, random_scalar, vote_base,
 };
 use crate::proof::Statement;
 use bls12_381::{G1Projective as G1, G2Affine, G2Projective as G2, Scalar};
@@ -181,7 +181,8 @@ fn real_slots_and_padding_have_disjoint_policies() {
 #[test]
 fn private_cast_proof_covers_every_cipher_coordinate_and_context() {
     let mut rng = TestTape::new(3);
-    let key = mul_g(Scalar::from(11u64));
+    let base = ElectionBase::new(mul_g(Scalar::from(11u64)));
+    let key = &base;
     let w = Blinding::draw(&mut rng).unwrap();
     let labels = [Cipher::label(1), Cipher::label(2)];
     let c = Cipher::map(key, w).plus(labels[1]);
@@ -212,11 +213,23 @@ fn private_cast_proof_covers_every_cipher_coordinate_and_context() {
     }
     assert!(Statement::cast(pos(1), key, c, &labels).verify(&p).is_err());
     assert!(s.prove(9, &[w], &mut rng).is_err());
+    let other = ElectionBase::new(mul_g(Scalar::from(19u64)));
+    assert!(
+        Statement::cast(pos(0), &other, c, &labels)
+            .verify(&p)
+            .is_err()
+    );
+    assert!(
+        Statement::cast(pos(0), key, c, &[Cipher::label(0), labels[0]])
+            .verify(&p)
+            .is_err()
+    );
 }
 #[test]
 fn private_switch_enforces_common_order_and_two_distinct_inputs() {
     let mut rng = TestTape::new(4);
-    let key = mul_g(Scalar::from(9u64));
+    let base = ElectionBase::new(mul_g(Scalar::from(9u64)));
+    let key = &base;
     let pin = [6; 64];
     let inputs =
         [1, 2].map(|v| Cipher::map(key, Blinding::draw(&mut rng).unwrap()).plus(Cipher::label(v)));
@@ -302,12 +315,8 @@ fn same_real_curve_transcript_from_both_witnesses() {
     let labels = [mul_h(Scalar::from(1u64)), mul_h(Scalar::from(4u64))];
     let d = mul_h(Scalar::from(6u64));
     let witnesses = [Scalar::from(5u64), Scalar::from(2u64)];
-    let st = Statement::cast(
-        context(b"cast", &[3; 64], &[0]),
-        G1::generator(),
-        d,
-        &labels,
-    );
+    let base = ElectionBase::new(G1::generator());
+    let st = Statement::cast(context(b"cast", &[3; 64], &[0]), &base, d, &labels);
     let a = st
         .prove(0, &[witnesses[0]], &mut TestTape::new(51))
         .unwrap();
@@ -336,11 +345,11 @@ fn checked_decoders_reject_on_curve_points_outside_the_subgroup() {
     raw[0] = 0x80;
     for x in 1..=255 {
         raw[95] = x;
-        if let Some(p) = Option::<G2Affine>::from(G2Affine::from_compressed_unchecked(&raw)) {
-            if !bool::from(p.is_torsion_free()) {
-                assert!(g2(&mut raw.as_slice()).is_err());
-                return;
-            }
+        if let Some(p) = Option::<G2Affine>::from(G2Affine::from_compressed_unchecked(&raw))
+            && !bool::from(p.is_torsion_free())
+        {
+            assert!(g2(&mut raw.as_slice()).is_err());
+            return;
         }
     }
     panic!("expected a non-subgroup point in the independent test range");
@@ -351,4 +360,61 @@ fn pathological_entropy_fails_in_bounded_time() {
     assert!(random_scalar(&mut io::repeat(255)).is_err());
     assert!(random_below(&mut io::repeat(0), 3).is_err());
     assert!(run_synthetic_with_entropy(&[1], 2, Vec::new(), io::repeat(0)).is_err());
+}
+
+#[test]
+fn every_fisher_yates_choice_trace_gives_a_different_permutation() {
+    use std::collections::BTreeSet;
+    for n in 2..=7usize {
+        let count: usize = (1..=n).product();
+        let mut seen = BTreeSet::new();
+        for trace in 0..count {
+            let mut index = trace;
+            let mut tape = Vec::with_capacity(8 * (n - 1));
+            for bound in (2..=n).rev() {
+                let choice = index % bound;
+                index /= bound;
+                // A representative with this residue in the accepted range.
+                tape.extend_from_slice(&((bound + choice) as u64).to_le_bytes());
+            }
+            let perm = crate::routing::permutation(n, &mut tape.as_slice()).unwrap();
+            assert!(seen.insert(perm));
+        }
+        assert_eq!(seen.len(), count);
+    }
+}
+
+#[test]
+fn smallest_election_and_exact_power_verify_with_two_choices() {
+    for votes in [&[1][..], &[2, 1, 2, 2]] {
+        let mut archive = Vec::new();
+        let (pins, tally) =
+            run_synthetic_with_entropy(votes, 2, &mut archive, TestTape::new(21)).unwrap();
+        assert_eq!(verify(archive.as_slice(), &pins).unwrap(), tally);
+        assert_eq!(tally.counts[0], 1);
+        assert_eq!(tally.counts[1], votes.len() - 1);
+    }
+}
+
+#[test]
+fn verifier_retries_an_interrupted_eof_probe() {
+    struct InterruptedEof<'a> {
+        data: &'a [u8],
+        fired: bool,
+    }
+    impl Read for InterruptedEof<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            if self.data.is_empty() && !self.fired {
+                self.fired = true;
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            self.data.read(buf)
+        }
+    }
+    let (archive, pins) = sample();
+    let source = InterruptedEof {
+        data: archive,
+        fired: false,
+    };
+    assert_eq!(verify(source, pins).unwrap().counts, [1, 2, 0]);
 }

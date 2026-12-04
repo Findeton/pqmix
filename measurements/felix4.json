@@ -1,0 +1,143 @@
+{
+  "branch": "everlasting-privacy",
+  "production_revision": "5f9a781408c5db60715526feeb2b78b2a2a0c24b6100656475851ec6c277a21d",
+  "binary_sha256": "04095d6b7879cbe9e00f743b1993c1c4e18480e85125904e22deed30a111e5dd",
+  "runs": [
+    {
+      "n": 1,
+      "padded": 2,
+      "counts": [
+        1,
+        0,
+        0
+      ],
+      "archive_bytes": 1839,
+      "produce": {
+        "wall_s": 0.128015,
+        "cpu_s": 0.124873,
+        "peak_rss_bytes": 2965504
+      },
+      "verify": {
+        "wall_s": 0.027599,
+        "cpu_s": 0.02739,
+        "peak_rss_bytes": 2740224
+      }
+    },
+    {
+      "n": 3,
+      "padded": 4,
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "archive_bytes": 8273,
+      "produce": {
+        "wall_s": 0.476145,
+        "cpu_s": 0.472565,
+        "peak_rss_bytes": 2904064
+      },
+      "verify": {
+        "wall_s": 0.10667,
+        "cpu_s": 0.106278,
+        "peak_rss_bytes": 2551808
+      }
+    },
+    {
+      "n": 8,
+      "padded": 8,
+      "counts": [
+        3,
+        3,
+        2
+      ],
+      "archive_bytes": 25877,
+      "produce": {
+        "wall_s": 1.425576,
+        "cpu_s": 1.410564,
+        "peak_rss_bytes": 2990080
+      },
+      "verify": {
+        "wall_s": 0.346736,
+        "cpu_s": 0.346288,
+        "peak_rss_bytes": 2633728
+      }
+    },
+    {
+      "n": 32,
+      "padded": 32,
+      "counts": [
+        11,
+        11,
+        10
+      ],
+      "archive_bytes": 176813,
+      "produce": {
+        "wall_s": 10.247058,
+        "cpu_s": 10.165627,
+        "peak_rss_bytes": 2973696
+      },
+      "verify": {
+        "wall_s": 2.34324,
+        "cpu_s": 2.28457,
+        "peak_rss_bytes": 2629632
+      }
+    },
+    {
+      "n": 128,
+      "padded": 128,
+      "counts": [
+        43,
+        43,
+        42
+      ],
+      "archive_bytes": 1001741,
+      "produce": {
+        "wall_s": 56.501625,
+        "cpu_s": 55.875976,
+        "peak_rss_bytes": 2965504
+      },
+      "verify": {
+        "wall_s": 12.107655,
+        "cpu_s": 11.995637,
+        "peak_rss_bytes": 2879488
+      }
+    },
+    {
+      "n": 1000,
+      "padded": 1024,
+      "counts": [
+        334,
+        333,
+        333
+      ],
+      "archive_bytes": 11548813,
+      "produce": {
+        "wall_s": 638.055184,
+        "cpu_s": 633.567722,
+        "peak_rss_bytes": 3907584
+      },
+      "verify": {
+        "wall_s": 140.908066,
+        "cpu_s": 139.811805,
+        "peak_rss_bytes": 4198400
+      }
+    }
+  ],
+  "producer_phase_log": [
+    "phase=setup wall_s=0.028602 cpu_s=0.004004",
+    "phase=casts wall_s=0.107292 cpu_s=0.107934",
+    "phase=mixer_0 wall_s=0.462258 cpu_s=0.445277",
+    "phase=mixer_1 wall_s=0.427836 cpu_s=0.421805",
+    "phase=mixer_2 wall_s=0.451342 cpu_s=0.451636",
+    "phase=openings wall_s=0.057133 cpu_s=0.056000",
+    "ballots=6 secret_stream_bytes=41608 archive_bytes=25621 tally=[2, 2, 2]",
+    "phase=setup wall_s=0.007546 cpu_s=0.007825",
+    "phase=casts wall_s=2.183137 cpu_s=2.158780",
+    "phase=mixer_0 wall_s=18.883818 cpu_s=18.418715",
+    "phase=mixer_1 wall_s=17.861060 cpu_s=17.719872",
+    "phase=mixer_2 wall_s=18.697789 cpu_s=18.438326",
+    "phase=openings wall_s=0.989782 cpu_s=0.986573",
+    "ballots=128 secret_stream_bytes=1666568 archive_bytes=1001741 tally=[43, 43, 42]"
+  ]
+}

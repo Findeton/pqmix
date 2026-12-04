@@ -34,6 +34,26 @@ impl<P: Copy + Add<Output = P> + ConditionallySelectable> FixedBase<P> {
         sum
     }
 }
+// Owned by one election. Public-only verification never builds the table.
+pub(crate) struct ElectionBase {
+    point: G1,
+    compressed: [u8; 48],
+    table: OnceLock<FixedBase<G1>>,
+}
+impl ElectionBase {
+    pub(crate) fn new(point: G1) -> Self {
+        Self {
+            point,
+            compressed: G1Affine::from(point).to_compressed(),
+            table: OnceLock::new(),
+        }
+    }
+    fn mul(&self, scalar: Scalar) -> G1 {
+        self.table
+            .get_or_init(|| FixedBase::new(self.point, G1::identity()))
+            .mul(scalar, G1::identity())
+    }
+}
 pub(crate) fn mul_g(k: Scalar) -> G1 {
     static BASE: OnceLock<FixedBase<G1>> = OnceLock::new();
     BASE.get_or_init(|| FixedBase::new(G1::generator(), G1::identity()))
@@ -157,6 +177,16 @@ pub(crate) struct Cipher {
     pub b: G1,
 }
 
+impl ConditionallySelectable for Cipher {
+    fn conditional_select(a: &Self, b: &Self, pick: subtle::Choice) -> Self {
+        Self {
+            d: G2::conditional_select(&a.d, &b.d, pick),
+            a: G1::conditional_select(&a.a, &b.a, pick),
+            b: G1::conditional_select(&a.b, &b.b, pick),
+        }
+    }
+}
+
 pub(crate) trait Coins: Copy {
     fn draw(rng: &mut impl Read) -> io::Result<Self>;
     fn respond(self, e: Scalar, w: Self) -> Self;
@@ -194,7 +224,9 @@ pub(crate) trait Image: Copy {
     type Witness: Coins;
     const DOMAIN: &'static [u8];
     fn encode(self, t: &mut Transcript);
-    fn map(key: G1, w: Self::Witness) -> Self;
+    // The public map has no key parameter in its mathematical relation.
+    fn bind_key(_t: &mut Transcript, _key: &ElectionBase) {}
+    fn map(key: &ElectionBase, w: Self::Witness) -> Self;
     fn minus(self, b: Self) -> Self;
     fn times(self, c: Scalar) -> Self;
 }
@@ -204,7 +236,7 @@ impl Image for G2 {
     fn encode(self, t: &mut Transcript) {
         t.add(&G2Affine::from(self).to_compressed());
     }
-    fn map(_: G1, w: Scalar) -> Self {
+    fn map(_: &ElectionBase, w: Scalar) -> Self {
         mul_h(w)
     }
     fn minus(self, b: Self) -> Self {
@@ -222,11 +254,14 @@ impl Image for Cipher {
         t.add(&G1Affine::from(self.a).to_compressed());
         t.add(&G1Affine::from(self.b).to_compressed());
     }
-    fn map(key: G1, w: Blinding) -> Self {
+    fn bind_key(t: &mut Transcript, key: &ElectionBase) {
+        t.add(&key.compressed);
+    }
+    fn map(key: &ElectionBase, w: Blinding) -> Self {
         Self {
             d: mul_h(w.r),
             a: mul_g(w.s),
-            b: mul_g(w.r) + key * w.s,
+            b: mul_g(w.r) + key.mul(w.s),
         }
     }
     fn minus(self, b: Self) -> Self {

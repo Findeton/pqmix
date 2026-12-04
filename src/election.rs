@@ -1,10 +1,13 @@
 use crate::archive::{Cast, Header, MIXERS, Switch, add_record, board_pin};
-use crate::group::{Blinding, Cipher, Coins, Digest, Image, bytes, context, g1, invalid};
+use crate::group::{
+    Blinding, Cipher, Coins, Digest, ElectionBase, Image, bytes, context, g1, invalid,
+};
 use crate::proof::Statement;
 use crate::routing::{permutation, route, strides, switches};
 use crate::threshold::{self, Menu, Trustee};
 use bls12_381::{G1Affine, G2Projective as G2};
 use std::io::{self, Read, Write};
+use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tally {
@@ -37,6 +40,7 @@ fn select_labels(labels: &[Cipher], header: Header, slot: usize) -> &[Cipher] {
 
 fn cast(
     header: Header,
+    key: &ElectionBase,
     id: &Digest,
     slot: usize,
     labels: &[Cipher],
@@ -50,8 +54,11 @@ fn cast(
         0
     };
     let coins = Blinding::draw(rng)?;
-    let key = header.key.y;
-    let c = Cipher::map(key, coins).plus(labels[usize::from(vote)]);
+    let mut selected = labels[0];
+    for (i, label) in labels.iter().enumerate() {
+        selected.conditional_assign(label, (i as u8).ct_eq(&vote));
+    }
+    let c = Cipher::map(key, coins).plus(selected);
     let pos = context(b"cast", id, &[slot]);
     let public_labels = allowed.iter().map(|l| l.d).collect::<Vec<_>>();
     let public = Statement::cast(pos.clone(), key, c.d, &public_labels);
@@ -62,19 +69,48 @@ fn cast(
     Ok((c, Cast { d: c.d, proof }))
 }
 
+struct VerifiedCasts {
+    rows: Vec<Cipher>,
+    pin: Digest,
+}
+fn freeze_casts(
+    header: Header,
+    key: &ElectionBase,
+    votes: &[u8],
+    out: &mut impl Write,
+    rng: &mut impl Read,
+) -> io::Result<VerifiedCasts> {
+    let id = header.id();
+    let labels = (0..=header.choices).map(Cipher::label).collect::<Vec<_>>();
+    let mut rows = Vec::with_capacity(header.padded());
+    let mut casts = Vec::with_capacity(header.padded());
+    out.write_all(&header.encode())?;
+    for slot in 0..header.padded() {
+        let vote = votes.get(slot).copied().unwrap_or(0);
+        let (c, entry) = cast(header, key, &id, slot, &labels, vote, rng)?;
+        out.write_all(&entry.encode())?;
+        casts.push(entry);
+        rows.push(c);
+    }
+    let pin = board_pin(header, &casts);
+    Ok(VerifiedCasts { rows, pin })
+}
+
 struct ClearedMix {
     rows: Vec<Cipher>,
     chain: Digest,
 }
 fn mix(
-    header: Header,
-    mut chain: Digest,
-    mut rows: Vec<Cipher>,
+    key: &ElectionBase,
+    casts: VerifiedCasts,
     writer: &mut impl Write,
     rng: &mut impl Read,
 ) -> io::Result<ClearedMix> {
+    let VerifiedCasts {
+        mut rows,
+        pin: mut chain,
+    } = casts;
     let n = rows.len();
-    let key = header.key.y;
     for stage in 0..MIXERS {
         let settings = route(&permutation(n, rng)?);
         for (layer, (stride, swaps)) in strides(n).into_iter().zip(settings).enumerate() {
@@ -84,9 +120,11 @@ fn mix(
                 let input = [rows[a], rows[b]];
                 let w = [Blinding::draw(rng)?, Blinding::draw(rng)?];
                 let bit = usize::from(cross);
+                let [mut left, mut right] = input;
+                Cipher::conditional_swap(&mut left, &mut right, Choice::from(u8::from(cross)));
                 let out = [
-                    input[bit].plus(Cipher::map(key, w[0])),
-                    input[1 - bit].plus(Cipher::map(key, w[1])),
+                    left.plus(Cipher::map(key, w[0])),
+                    right.plus(Cipher::map(key, w[1])),
                 ];
                 let public =
                     Statement::switch(pos.clone(), key, input.map(|x| x.d), out.map(|x| x.d));
@@ -114,8 +152,8 @@ pub(crate) struct VerifiedRow<'a> {
     key: threshold::PublicKey,
     ciphertext: Cipher,
 }
-impl VerifiedRow<'_> {
-    pub(crate) fn parts(&self) -> (&Digest, usize, threshold::PublicKey, Cipher) {
+impl<'a> VerifiedRow<'a> {
+    pub(crate) fn parts(self) -> (&'a Digest, usize, threshold::PublicKey, Cipher) {
         (self.chain, self.index, self.key, self.ciphertext)
     }
 }
@@ -136,7 +174,7 @@ impl ClearedMix {
                 key: header.key,
                 ciphertext: c,
             };
-            let opening = threshold::open_verified_row(&row, trustees, rng)?;
+            let opening = threshold::open_verified_row(row, trustees, rng)?;
             let v = menu.decode(c.d, opening)?;
             out.write_all(&[v])?;
             out.write_all(&G1Affine::from(opening).to_compressed())?;
@@ -164,21 +202,10 @@ pub(crate) fn produce(
         session,
         key,
     };
-    let id = header.id();
-    let labels = (0..=choices).map(Cipher::label).collect::<Vec<_>>();
-    let mut rows = Vec::with_capacity(header.padded());
-    let mut casts = Vec::with_capacity(header.padded());
-    out.write_all(&header.encode())?;
-    for slot in 0..header.padded() {
-        let vote = votes.get(slot).copied().unwrap_or(0);
-        let (c, entry) = cast(header, &id, slot, &labels, vote, rng)?;
-        out.write_all(&entry.encode())?;
-        casts.push(entry);
-        rows.push(c);
-    }
-    let pin = board_pin(header, &casts);
-    drop(casts);
-    let cleared = mix(header, pin, rows, out, rng)?;
+    let base = ElectionBase::new(key.y);
+    let casts = freeze_casts(header, &base, votes, out, rng)?;
+    let pin = casts.pin;
+    let cleared = mix(&base, casts, out, rng)?;
     let tally = cleared.open(header, [&trustees[0], &trustees[2]], out, rng)?;
     out.flush()?;
     Ok((pin, tally))
@@ -189,7 +216,8 @@ pub fn verify(mut archive: impl Read, expected: &BoardPin) -> io::Result<Tally> 
     let h = Header::read(&mut archive)?;
     let n = h.padded();
     let id = h.id();
-    let key = h.key.y;
+    let base = ElectionBase::new(h.key.y);
+    let key = &base;
     let casts = (0..n)
         .map(|slot| Cast::read(&mut archive, h.allowed(slot).count()))
         .collect::<io::Result<Vec<_>>>()?;
@@ -234,8 +262,25 @@ pub fn verify(mut archive: impl Read, expected: &BoardPin) -> io::Result<Tally> 
         menu.check(row, opening, v)?;
         tally.record(v);
     }
-    if archive.read(&mut [0])? != 0 {
-        return Err(invalid("trailing archive data"));
+    loop {
+        match archive.read(&mut [0]) {
+            Ok(0) => break,
+            Ok(_) => return Err(invalid("trailing archive data")),
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        }
     }
     tally.finish(h.n)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn wrong_real_or_padding_count_cannot_finish() {
+        let mut tally = Tally::new(2);
+        tally.record(0);
+        tally.record(1);
+        assert!(tally.finish(2).is_err());
+    }
 }

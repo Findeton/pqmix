@@ -117,6 +117,15 @@ mod tests {
         }
     }
     #[test]
+    fn routes_sampled_permutations_at_every_supported_depth() {
+        for n in [16, 32, 64, 128, 256, 512, 1024] {
+            for seed in 0..16 {
+                let mut tape = crate::tests::TestTape::new(seed);
+                check(&permutation(n, &mut tape).unwrap());
+            }
+        }
+    }
+    #[test]
     fn routes_large_asymmetric_fixture() {
         check(&(0..64).map(|i| (13 * i + 7) % 64).collect::<Vec<_>>());
     }

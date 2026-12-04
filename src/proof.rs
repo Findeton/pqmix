@@ -1,6 +1,7 @@
-use crate::group::{Coins, Image, Transcript, invalid, random_scalar};
-use bls12_381::{G1Projective as G1, Scalar};
+use crate::group::{Coins, ElectionBase, Image, Transcript, invalid, random_scalar};
+use bls12_381::Scalar;
 use std::io::{self, Read};
+use subtle::{ConditionallySelectable, ConstantTimeEq};
 
 #[derive(Clone)]
 pub(crate) struct Branch<W> {
@@ -11,20 +12,21 @@ pub(crate) type Proof<W> = Vec<Branch<W>>;
 
 // A branch contains one linear equation per lane. A common branch challenge
 // forces both outputs of a switch to use the same straight/cross decision.
-pub(crate) struct Statement<R> {
+pub(crate) struct Statement<'a, R> {
     t: Transcript,
     alternatives: Vec<Vec<R>>,
-    key: G1,
+    key: &'a ElectionBase,
 }
-impl<R: Image> Statement<R> {
+impl<'a, R: Image> Statement<'a, R> {
     fn new(
         mut t: Transcript,
-        key: G1,
+        key: &'a ElectionBase,
         inputs: &[R],
         outputs: &[R],
         alternatives: Vec<Vec<R>>,
     ) -> Self {
         t.add(R::DOMAIN);
+        R::bind_key(&mut t, key);
         for rows in [inputs, outputs] {
             t.number(rows.len());
             for &row in rows {
@@ -39,11 +41,16 @@ impl<R: Image> Statement<R> {
             key,
         }
     }
-    pub(crate) fn cast(t: Transcript, key: G1, c: R, labels: &[R]) -> Self {
+    pub(crate) fn cast(t: Transcript, key: &'a ElectionBase, c: R, labels: &[R]) -> Self {
         let options = labels.iter().map(|&m| vec![c.minus(m)]).collect();
         Self::new(t, key, labels, &[c], options)
     }
-    pub(crate) fn switch(t: Transcript, key: G1, inputs: [R; 2], outputs: [R; 2]) -> Self {
+    pub(crate) fn switch(
+        t: Transcript,
+        key: &'a ElectionBase,
+        inputs: [R; 2],
+        outputs: [R; 2],
+    ) -> Self {
         let options = [false, true]
             .map(|swap| {
                 let b = usize::from(swap);
@@ -58,42 +65,43 @@ impl<R: Image> Statement<R> {
         witness: &[R::Witness],
         rng: &mut impl Read,
     ) -> io::Result<Proof<R::Witness>> {
-        if self
-            .alternatives
-            .get(chosen)
-            .is_none_or(|rows| rows.len() != witness.len())
-        {
+        let alternatives = self.alternatives.len();
+        if chosen >= alternatives || self.alternatives[0].len() != witness.len() {
             return Err(invalid("proof witness shape"));
         }
+
+        // Draw one simulated challenge for each branch other than the chosen one. Move the
+        // zero placeholder from the last branch to the chosen one with a scan.
+        let mut challenges = Vec::with_capacity(alternatives);
+        let mut last = Scalar::zero();
+        for i in 0..alternatives - 1 {
+            let mut e = random_scalar(rng)?;
+            Scalar::conditional_swap(&mut e, &mut last, (i as u64).ct_eq(&(chosen as u64)));
+            challenges.push(e);
+        }
+        challenges.push(last);
+
         let mut t = self.t.clone();
-        let mut proof = Vec::with_capacity(self.alternatives.len());
+        let mut proof = Vec::with_capacity(alternatives);
         let mut simulated_sum = Scalar::zero();
-        for (i, rows) in self.alternatives.iter().enumerate() {
-            let is_real = i == chosen;
-            let e = if is_real {
-                Scalar::zero()
-            } else {
-                random_scalar(rng)?
-            };
+        for (rows, e) in self.alternatives.iter().zip(challenges) {
             let mut z = Vec::with_capacity(rows.len());
             for &target in rows {
                 let mask = R::Witness::draw(rng)?;
-                let image = R::map(self.key, mask);
-                if is_real {
-                    image
-                } else {
-                    image.minus(target.times(e))
-                }
-                .encode(&mut t);
+                R::map(self.key, mask).minus(target.times(e)).encode(&mut t);
                 z.push(mask);
             }
             simulated_sum += e;
             proof.push(Branch { e, z });
         }
-        let real = &mut proof[chosen];
-        real.e = t.challenge() - simulated_sum;
-        for (z, &w) in real.z.iter_mut().zip(witness) {
-            *z = z.respond(real.e, w);
+        let real_challenge = t.challenge() - simulated_sum;
+        for (i, branch) in proof.iter_mut().enumerate() {
+            let selected = (i as u64).ct_eq(&(chosen as u64));
+            let correction = Scalar::conditional_select(&Scalar::zero(), &real_challenge, selected);
+            branch.e += correction;
+            for (z, &w) in branch.z.iter_mut().zip(witness) {
+                *z = z.respond(correction, w);
+            }
         }
         Ok(proof)
     }

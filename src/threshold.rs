@@ -130,7 +130,7 @@ fn recover(
 }
 
 pub(crate) fn open_verified_row(
-    row: &crate::election::VerifiedRow<'_>,
+    row: crate::election::VerifiedRow<'_>,
     trustees: [&Trustee; 2],
     rng: &mut impl Read,
 ) -> io::Result<G1> {
@@ -194,7 +194,7 @@ mod tests {
         let (key, ts) = deal(&mut rng).unwrap();
         let pin = [8; 64];
         let w = Blinding::draw(&mut rng).unwrap();
-        let c = Cipher::map(key.y, w).plus(Cipher::label(2));
+        let c = Cipher::map(&crate::group::ElectionBase::new(key.y), w).plus(Cipher::label(2));
         let expected = mul_g(w.r);
         for [a, b] in [[0, 1], [0, 2], [1, 2], [2, 0]] {
             let shares = [
