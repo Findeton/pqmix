@@ -84,7 +84,10 @@ fn demo(count: usize, choices: u8, path: &Path, from_stdin: bool) -> io::Result<
     } else {
         "operating-system CSPRNG; archive privacy depends on its security"
     };
-    eprintln!("Research profile with classical live security. Entropy source: {entropy}.");
+    let _ = writeln!(
+        io::stderr().lock(),
+        "Research profile with classical live security. Entropy source: {entropy}."
+    );
     Ok(())
 }
 fn execute() -> io::Result<()> {
@@ -120,12 +123,12 @@ fn main() -> std::process::ExitCode {
         && let Ok(status) = fs::read_to_string("/proc/self/status")
         && let Some(line) = status.lines().find(|l| l.starts_with("VmHWM:"))
     {
-        eprintln!("{line}");
+        let _ = writeln!(io::stderr().lock(), "{line}");
     }
     match result {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("{e}");
+            let _ = writeln!(io::stderr().lock(), "{e}");
             std::process::ExitCode::FAILURE
         }
     }

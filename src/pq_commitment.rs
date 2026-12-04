@@ -16,6 +16,7 @@ pub struct Commitment {
 
 fn tag(election: &[u8; 32], slot: u32, opening: &Opening) -> [u8; 64] {
     let mut state = blake2b_simd::Params::new()
+        .hash_length(64)
         .personal(b"pqmix-hiding-v1")
         .to_state();
     state.update(election);
@@ -93,6 +94,21 @@ impl Commitment {
 mod tests {
     use super::*;
     use crate::tests::TestTape;
+    #[test]
+    fn personalized_tag_matches_independent_blake2b_512_vector() {
+        let election = std::array::from_fn(|i| i as u8);
+        let opening = Opening(std::array::from_fn(|i| i as u8));
+        let digest = tag(&election, 0x0102_0304, &opening);
+        let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(
+            hex,
+            concat!(
+                "f2c5a4eebad72dc4a8aed9fa041691c17b23c0ff563120eb8b450d571519688d",
+                "b25fac5df93081c01803d2b919adedde7cc47a58deea9f6b765856e8ee5bf2c1",
+            )
+        );
+    }
+
     #[test]
     fn extract_matches_bitwise_specification() {
         let mut rng = TestTape::new(19);

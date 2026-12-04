@@ -153,19 +153,23 @@ fn rejects_substituted_and_reordered_switches_and_openings() {
     let (a, p) = sample();
     let (start, _) = start_end(a);
     let mut v = a.clone();
-    v[start + 192] ^= 1;
-    assert!(verify(&v[..], p).is_err());
+    let mut encoded = &v[start + 192..start + 224];
+    let changed = field(&mut encoded).unwrap() + Scalar::one();
+    v[start + 192..start + 224].copy_from_slice(&changed.to_bytes());
+    assert!(crate::election::verify(&v[..], &p.input).is_err());
     let mut v = a.clone();
     let (left, right) = v[start..start + 768].split_at_mut(384);
     left.swap_with_slice(right);
-    assert!(verify(&v[..], p).is_err());
+    assert!(crate::election::verify(&v[..], &p.input).is_err());
     let mut v = a.clone();
     let last = v.len() - 49;
     v[last] = if v[last] == 1 { 2 } else { 1 };
-    assert!(verify(&v[..], p).is_err());
+    assert!(crate::election::verify(&v[..], &p.input).is_err());
     let mut v = a.clone();
-    v[last + 1..].fill(0);
-    assert!(verify(&v[..], p).is_err());
+    let opening = g1(&mut &v[last + 1..]).unwrap();
+    let different = bls12_381::G1Affine::from(opening + G1::generator()).to_compressed();
+    v[last + 1..].copy_from_slice(&different);
+    assert!(crate::election::verify(&v[..], &p.input).is_err());
 }
 #[test]
 fn real_slots_and_padding_have_disjoint_policies() {
@@ -417,4 +421,37 @@ fn verifier_retries_an_interrupted_eof_probe() {
         fired: false,
     };
     assert_eq!(verify(source, pins).unwrap().counts, [1, 2, 0]);
+}
+
+#[test]
+fn same_real_curve_switch_proof_from_both_permutations() {
+    // In this fixture the discrete logs are known for both two-lane branches.
+    let scalar = Scalar::from;
+    let input = [mul_h(scalar(1u64)), mul_h(scalar(4u64))];
+    let output = [mul_h(scalar(10u64)), mul_h(scalar(20u64))];
+    let straight = [scalar(9u64), scalar(16u64)];
+    let cross = [scalar(6u64), scalar(19u64)];
+    let base = ElectionBase::new(G1::generator());
+    let s = Statement::switch(
+        context(b"switch", &[24; 64], &[0, 0, 0]),
+        &base,
+        input,
+        output,
+    );
+    let first = s.prove(0, &straight, &mut TestTape::new(91)).unwrap();
+    let mut tape = Vec::new();
+    tape.extend(first[0].e.to_bytes());
+    for &z in &first[0].z {
+        tape.extend(z.to_bytes());
+    }
+    for (&z, w) in first[1].z.iter().zip(cross) {
+        tape.extend((z - first[1].e * w).to_bytes());
+    }
+    let second = s.prove(1, &cross, &mut tape.as_slice()).unwrap();
+    s.verify(&first).unwrap();
+    s.verify(&second).unwrap();
+    for (a, b) in first.iter().zip(second) {
+        assert_eq!(a.e, b.e);
+        assert_eq!(a.z, b.z);
+    }
 }

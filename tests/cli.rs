@@ -188,3 +188,28 @@ fn failed_receipt_output_prevents_archive_publication() {
     assert!(!status.success());
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn diagnostic_output_failure_does_not_invalidate_a_published_receipt() {
+    let dir = Temp::new();
+    let path = dir.0.join("complete");
+    let full = fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .unwrap();
+    let result = cli()
+        .args(["demo", "1"])
+        .arg(&path)
+        .env("PQMIX_REPORT_RSS", "1")
+        .stderr(Stdio::from(full))
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    assert!(path.exists());
+    assert!(
+        String::from_utf8(result.stdout)
+            .unwrap()
+            .contains("publication=")
+    );
+}

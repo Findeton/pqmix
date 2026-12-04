@@ -16,3 +16,18 @@ sha256sum regenerated.ppat
 ```
 
 The operator independently checked both pins using Python's standard-library BLAKE2b, the published framing and the actual bytes. The Rust CLI test checks this stored archive and the literal pins in a fresh verifier process.
+
+
+## Independent check of the public generator
+
+In a temporary Rust package on felix4 the operator enabled `experimental`, `groups` and `alloc` on `bls12_381 = 0.9.2` and used `sha2 = 0.10.9`. This exercised the full hash-to-curve algorithm on the empty message. The 96-byte compressed output matched the branch's fixed J byte for byte. The normal test suite also checks the two y-coordinate limbs from the RFC. The temporary dependencies are absent from the project's lock file. [RFC 9380 J.10.1](https://www.rfc-editor.org/rfc/rfc9380.html#appendix-J.10.1)
+
+```rust
+use bls12_381::{G2Affine, G2Projective, hash_to_curve::{ExpandMsgXmd, HashToCurve}};
+use sha2::Sha256;
+
+let domain = b"QUUX-V01-CS02-with-BLS12381G2_XMD:SHA-256_SSWU_RO_";
+let point = <G2Projective as HashToCurve<ExpandMsgXmd<Sha256>>>
+    ::hash_to_curve([b"".as_slice()], domain);
+let compressed = G2Affine::from(point).to_compressed();
+```
